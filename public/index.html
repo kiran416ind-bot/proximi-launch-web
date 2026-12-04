@@ -835,24 +835,20 @@
         <div class="space-y-1.5">
           <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Restricted Access</span>
           <h2 class="font-serif text-2xl font-normal text-ink">Sign in to proximi.in/admin</h2>
-          <p class="text-sm text-muted">Enter the admin passcode to view full voter emails, OS breakdown, and venue leads, or use Demo Unlock.</p>
+          <p class="text-sm text-muted">Enter your server admin passcode to access live voter emails, OS breakdown, and venue partner leads.</p>
         </div>
         <form id="admin-login-form" class="space-y-3">
           <input
             id="admin-passcode"
             type="password"
-            placeholder="Passcode (demo: proximi2026)"
+            required
+            placeholder="Enter admin passcode"
             class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-ink text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
           />
-          <div id="admin-login-error" class="hidden text-xs text-clay font-medium">Incorrect passcode. Try "proximi2026".</div>
-          <div class="flex gap-2.5">
-            <button type="submit" class="flex-1 h-11 rounded-full bg-obsidian hover:bg-clay text-canvas text-sm font-semibold transition-colors">
-              Unlock Dashboard
-            </button>
-            <button id="demo-unlock-btn" type="button" class="px-4 h-11 rounded-full border border-borderWarm bg-subtle hover:border-sand text-xs font-semibold text-ink transition-colors">
-              Demo Unlock
-            </button>
-          </div>
+          <div id="admin-login-error" class="hidden text-xs text-clay font-medium">Incorrect passcode. Please try again.</div>
+          <button type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay text-canvas text-sm font-semibold transition-colors">
+            Unlock Dashboard
+          </button>
         </form>
       </div>
 
@@ -1853,18 +1849,47 @@
         renderAdminDashboard();
       }
 
-      document.getElementById('admin-login-form').addEventListener('submit', (e) => {
+      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
         e.preventDefault();
         const pass = document.getElementById('admin-passcode').value.trim();
-        if (pass === 'proximi2026' || pass === 'admin') {
-          document.getElementById('admin-login-error').classList.add('hidden');
+        const errEl = document.getElementById('admin-login-error');
+        errEl.classList.add('hidden');
+        if (!pass) return;
+
+        try {
+          const res = await fetch('/api/admin/data', {
+            headers: { 'x-admin-passcode': pass }
+          });
+          if (!res.ok) {
+            errEl.classList.remove('hidden');
+            return;
+          }
+          const data = await res.json();
+          if (Array.isArray(data.votes)) {
+            state.userVotes = data.votes.map((v) => ({
+              name: v.name,
+              email: v.email || '— (Vote only)',
+              city: v.city,
+              beta: Boolean(v.is_beta),
+              os: v.device_os || '',
+              time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
+            }));
+          }
+          if (Array.isArray(data.venues)) {
+            state.venueLeads = data.venues.map((v) => ({
+              name: v.venue_name,
+              city: v.city_area,
+              email: v.email,
+              time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
+            }));
+          }
+          document.getElementById('admin-passcode').value = '';
           unlockAdmin();
-        } else {
-          document.getElementById('admin-login-error').classList.remove('hidden');
+        } catch (err) {
+          errEl.textContent = 'Unable to verify passcode right now.';
+          errEl.classList.remove('hidden');
         }
       });
-
-      document.getElementById('demo-unlock-btn').addEventListener('click', unlockAdmin);
       document.getElementById('admin-search').addEventListener('input', (e) => { state.adminSearch = e.target.value; renderAdminDashboard(); });
       document.getElementById('admin-city-filter').addEventListener('change', (e) => { state.adminCityFilter = e.target.value; renderAdminDashboard(); });
       document.getElementById('admin-beta-filter').addEventListener('change', (e) => { state.adminBetaFilter = e.target.value; renderAdminDashboard(); });
