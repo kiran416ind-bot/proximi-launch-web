@@ -1,8 +1,7 @@
-name = "proximi-prelaunch"
-pages_build_output_dir = "public"
+name = "proximi-launch-web"
+main = "src/worker.js"
 compatibility_date = "2026-12-01"
 
-[[d1_databases]]
-binding = "DB"
-database_name = "proximi-db"
-database_id = "REPLACE_WITH_YOUR_D1_DATABASE_ID"
+[assets]
+directory = "./public"
+binding = "ASSETS"
