@@ -1,6 +1,13 @@
+import {
+  isAdminAuthorized,
+  handleRequestOtp,
+  handleVerifyOtp
+} from './adminAuth.js';
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    const sessionSecret = env.ADMIN_SESSION_SECRET || env.ADMIN_PASSCODE || 'change-me-in-cloudflare-secrets';
 
     if (url.pathname === '/api/leaderboard' && request.method === 'GET') {
       if (!env.DB) return Response.json({ cityCounts: [], recent: [] });
@@ -19,6 +26,18 @@ export default {
         });
       } catch (err) {
         return Response.json({ cityCounts: [], recent: [] });
+      }
+    }
+
+    if (url.pathname === '/api/assets' && request.method === 'GET') {
+      if (!env.DB) return Response.json({ assets: {} });
+      try {
+        const rows = await env.DB.prepare(`SELECT slot_key, data_url FROM site_assets`).all();
+        const assets = {};
+        (rows.results || []).forEach((r) => { assets[r.slot_key] = r.data_url; });
+        return Response.json({ assets });
+      } catch (err) {
+        return Response.json({ assets: {} });
       }
     }
 
@@ -62,10 +81,16 @@ export default {
       }
     }
 
+    if (url.pathname === '/api/admin/request-otp' && request.method === 'POST') {
+      return handleRequestOtp(request, env);
+    }
+
+    if (url.pathname === '/api/admin/verify-otp' && request.method === 'POST') {
+      return handleVerifyOtp(request, env, sessionSecret);
+    }
+
     if (url.pathname === '/api/admin/data' && request.method === 'GET') {
-      const passcode = request.headers.get('x-admin-passcode') || '';
-      const expected = env.ADMIN_PASSCODE || 'proximi2026';
-      if (passcode !== expected) {
+      if (!(await isAdminAuthorized(request, env, sessionSecret))) {
         return Response.json({ error: 'Unauthorized' }, { status: 401 });
       }
       if (!env.DB) return Response.json({ votes: [], venues: [] });
@@ -79,6 +104,37 @@ export default {
         votes: votes.results || [],
         venues: venues.results || []
       });
+    }
+
+    if (url.pathname === '/api/admin/assets' && (request.method === 'POST' || request.method === 'DELETE')) {
+      if (!(await isAdminAuthorized(request, env, sessionSecret))) {
+        return Response.json({ error: 'Unauthorized' }, { status: 401 });
+      }
+      if (!env.DB) return Response.json({ error: 'Database not bound' }, { status: 500 });
+      const ALLOWED_SLOTS = new Set(['logo', 'hero', 'card1', 'card2']);
+      try {
+        const body = await request.json();
+        const slotKey = String(body.slot_key || '').trim();
+        if (!ALLOWED_SLOTS.has(slotKey)) {
+          return Response.json({ error: 'Invalid asset slot' }, { status: 400 });
+        }
+        if (request.method === 'DELETE') {
+          await env.DB.prepare(`DELETE FROM site_assets WHERE slot_key = ?`).bind(slotKey).run();
+          return Response.json({ ok: true, reset: slotKey });
+        }
+        const dataUrl = String(body.data_url || '').trim();
+        if (!dataUrl.startsWith('data:image/') || dataUrl.length > 900000) {
+          return Response.json({ error: 'Invalid or oversized image (max ~650KB encoded).' }, { status: 400 });
+        }
+        await env.DB.prepare(
+          `INSERT INTO site_assets (slot_key, data_url, updated_at)
+           VALUES (?, ?, CURRENT_TIMESTAMP)
+           ON CONFLICT(slot_key) DO UPDATE SET data_url = excluded.data_url, updated_at = CURRENT_TIMESTAMP`
+        ).bind(slotKey, dataUrl).run();
+        return Response.json({ ok: true, slot_key: slotKey });
+      } catch (err) {
+        return Response.json({ error: 'Could not update asset' }, { status: 500 });
+      }
     }
 
     return env.ASSETS.fetch(request);

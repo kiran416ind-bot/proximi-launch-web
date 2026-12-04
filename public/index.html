@@ -22,17 +22,17 @@
       theme: {
         extend: {
           colors: {
-            canvas: '#fbf9f5',
-            subtle: '#f3efe6',
-            ink: '#181615',
-            obsidian: '#141211',
-            clay: '#c84b31',
-            chai: '#d97736',
-            muted: '#5c564f',
-            stone: '#8a8379',
-            forest: '#385e38',
-            borderWarm: '#e8e2d3',
-            sand: '#cebca8',
+            canvas: 'var(--bg-canvas)',
+            subtle: 'var(--bg-subtle)',
+            ink: 'var(--text-primary)',
+            obsidian: 'var(--btn-obsidian)',
+            clay: 'var(--clay-accent)',
+            chai: 'var(--chai-accent)',
+            muted: 'var(--text-muted)',
+            stone: 'var(--text-stone)',
+            forest: 'var(--forest-color)',
+            borderWarm: 'var(--border-warm)',
+            sand: 'var(--sand-color)',
           },
           fontFamily: {
             serif: ['Fraunces', 'Georgia', 'serif'],
@@ -50,13 +50,60 @@
   </script>
   <style>
     :root {
+      color-scheme: light dark;
       --bg-canvas: #fbf9f5;
       --bg-subtle: #f3efe6;
       --text-primary: #181615;
+      --text-muted: #5c564f;
+      --text-stone: #8a8379;
+      --btn-obsidian: #141211;
+      --border-warm: #e8e2d3;
+      --sand-color: #cebca8;
+      --forest-color: #385e38;
+      --clay-accent: #c84b31;
+      --chai-accent: #c46224;
       --clay: #c84b31;
       --chai: #d97736;
       --obsidian: #141211;
       --border: #e8e2d3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-canvas: #141211;
+        --bg-subtle: #1e1b19;
+        --text-primary: #fbf9f5;
+        --text-muted: #b8b0a4;
+        --text-stone: #968e82;
+        --btn-obsidian: #fbf9f5;
+        --border-warm: #2e2925;
+        --sand-color: #463f38;
+        --forest-color: #74c674;
+        --clay-accent: #ef7c63;
+        --chai-accent: #f09a59;
+      }
+      .chai-glow {
+        background-image: radial-gradient(circle, rgba(217, 119, 54, 0.18) 0%, rgba(20, 18, 17, 0) 65%);
+      }
+      /* Keep dark footer permanently rich obsidian with cream text in dark mode */
+      footer {
+        background-color: #0d0c0b !important;
+        color: #fbf9f5 !important;
+        border-top: 1px solid #2e2925;
+      }
+      footer .text-canvas,
+      footer h2,
+      footer a {
+        color: #fbf9f5;
+      }
+      footer a.bg-canvas {
+        background-color: #fbf9f5 !important;
+        color: #141211 !important;
+      }
+      footer a.bg-canvas:hover {
+        background-color: #c84b31 !important;
+        color: #fbf9f5 !important;
+      }
     }
 
     body {
@@ -159,10 +206,11 @@
 <body class="bg-canvas text-ink selection:bg-clay selection:text-canvas">
 
   <!-- Sticky Header (z-50) -->
-  <header id="site-header" class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl bg-canvas/80 border-b border-borderWarm/80 transition-all duration-300">
+  <header id="site-header" style="background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);" class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b border-borderWarm transition-all duration-300">
     <div class="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
       <a href="#/" id="brand-home-link" class="flex items-center gap-2.5 group">
-        <span class="relative flex h-2.5 w-2.5">
+        <img id="brand-logo-img" src="" alt="Proximi logo" class="hidden h-7 w-7 rounded-lg object-contain" />
+        <span id="brand-logo-dot" class="relative flex h-2.5 w-2.5">
           <span class="animate-pulse-dot inline-flex h-2.5 w-2.5 rounded-full bg-clay"></span>
         </span>
         <span class="font-serif text-2xl tracking-tight text-ink">Proximi</span>
@@ -178,7 +226,7 @@
 
       <div class="flex items-center gap-2.5">
         <button id="toggle-admin-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full border border-borderWarm bg-subtle/80 hover:border-sand text-xs font-mono text-muted hover:text-ink transition-colors">
-          <span>/admin</span>
+          <span>admin</span>
         </button>
         <a href="#waitlist" id="header-vote-cta" class="hidden sm:inline-flex items-center justify-center bg-obsidian text-canvas hover:bg-clay transition-colors duration-200 rounded-full px-5 h-10 text-sm font-semibold">
           Vote &amp; Join
@@ -228,7 +276,7 @@
               </p>
 
               <div class="flex flex-wrap items-center gap-3 pt-1">
-                <a href="#waitlist" class="inline-flex items-center justify-center bg-obsidian hover:bg-clay text-canvas transition-colors duration-200 rounded-full px-7 h-12 text-sm font-semibold">
+                <a href="#waitlist" class="inline-flex items-center justify-center bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas transition-colors duration-200 rounded-full px-7 h-12 text-sm font-semibold">
                   Vote to Unlock Your City
                 </a>
                 <a href="#modes" class="inline-flex items-center justify-center bg-canvas hover:bg-subtle text-ink border border-borderWarm hover:border-sand transition-colors duration-200 rounded-full px-6 h-12 text-sm font-medium">
@@ -252,6 +300,7 @@
             <div class="lg:col-span-6 relative">
               <div class="relative rounded-[20px] overflow-hidden shadow-deep border border-borderWarm">
                 <img
+                  id="hero-main-img"
                   src="/assets/hero.png"
                   alt="Young adults chatting over filter coffee at a sunlit Indian neighborhood cafe"
                   class="w-full aspect-[3/2] object-cover block"
@@ -259,7 +308,7 @@
                 <div class="hero-scrim absolute inset-0 pointer-events-none"></div>
 
                 <!-- Floating Venue Vibe Cluster Preview Card -->
-                <div class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 bg-canvas/90 backdrop-blur-md rounded-2xl p-4 shadow-card border border-borderWarm/80 flex items-center justify-between gap-4">
+                <div style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);" class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 backdrop-blur-md rounded-2xl p-4 shadow-card border border-borderWarm flex items-center justify-between gap-4">
                   <div class="flex items-center gap-3.5 min-w-0">
                     <div class="w-10 h-10 rounded-full bg-clay/10 border border-clay/30 flex items-center justify-center shrink-0">
                       <span class="w-3 h-3 rounded-full bg-clay animate-pulse-dot"></span>
@@ -285,6 +334,17 @@
         <div id="votes-marquee" class="animate-marquee items-center gap-8 font-mono text-[11px] uppercase tracking-[1.8px] text-muted"></div>
       </div>
 
+      <!-- Editorial Quote 1: Bashir Badr -->
+      <section class="max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-2 text-center space-y-3">
+        <p class="text-sm sm:text-base text-muted tracking-wide">
+          मुसाफ़िर हैं हम भी, मुसाफ़िर हो तुम भी &nbsp;/&nbsp; किसी मोड़ पर फिर मुलाक़ात होगी
+        </p>
+        <blockquote class="font-serif italic text-2xl sm:text-3xl leading-snug text-ink font-normal">
+          &ldquo;I&rsquo;m a traveler, and so are you—at some turning, our paths will cross again.&rdquo;
+        </blockquote>
+        <p class="font-mono text-[10px] uppercase tracking-[2px] text-clay">— Bashir Badr</p>
+      </section>
+
       <!-- 3. How It Works / Editorial Gallery (Aligned with AGENT.md) -->
       <section id="how-it-works" class="py-16 lg:py-24">
         <div class="max-w-[1280px] mx-auto px-5 sm:px-8">
@@ -303,15 +363,16 @@
           <div id="stories" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
             <article class="group relative rounded-2xl overflow-hidden shadow-editorial border border-borderWarm bg-obsidian">
               <img
+                id="story-card1-img"
                 src="/assets/cafe.png"
                 alt="Two young people smiling over coffee at a neighborhood bookstore cafe"
                 class="w-full aspect-[3/4] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <div class="card-scrim absolute inset-0 pointer-events-none"></div>
-              <div class="absolute bottom-0 left-0 right-0 p-6 text-canvas space-y-2">
-                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-sand">01 · Café &amp; Walk Modes</span>
+              <div class="absolute bottom-0 left-0 right-0 p-6 text-[#fbf9f5] space-y-2">
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-[#e8d8c3]">01 · Café &amp; Walk Modes</span>
                 <h3 class="font-serif text-2xl leading-snug font-normal">Check into a café or turn on Walk Mode.</h3>
-                <p class="text-sm text-canvas/80 leading-relaxed">
+                <p class="text-sm text-[#fbf9f5]/80 leading-relaxed">
                   Join a 30-minute window at your favorite café, or switch on Walk Mode for a 2-hour stroll—off the rest of the time.
                 </p>
               </div>
@@ -319,15 +380,16 @@
 
             <article class="group relative rounded-2xl overflow-hidden shadow-editorial border border-borderWarm bg-obsidian">
               <img
+                id="story-card2-img"
                 src="/assets/street.png"
                 alt="Friends walking down a tree-lined street at dusk"
                 class="w-full aspect-[3/4] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
               />
               <div class="card-scrim absolute inset-0 pointer-events-none"></div>
-              <div class="absolute bottom-0 left-0 right-0 p-6 text-canvas space-y-2">
-                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-sand">02 · Mutual Say-So</span>
+              <div class="absolute bottom-0 left-0 right-0 p-6 text-[#fbf9f5] space-y-2">
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-[#e8d8c3]">02 · Mutual Say-So</span>
                 <h3 class="font-serif text-2xl leading-snug font-normal">No cold DMs. No awkward rejections.</h3>
-                <p class="text-sm text-canvas/80 leading-relaxed">
+                <p class="text-sm text-[#fbf9f5]/80 leading-relaxed">
                   If you both feel a spark, chat opens right away. If not, nobody ever knows.
                 </p>
               </div>
@@ -404,7 +466,7 @@
                 <button type="button" data-appearance="name" class="appearance-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Name Only</button>
               </div>
               <div class="pt-2">
-                <button id="test-resonance-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-clay/40 bg-clay/10 text-clay text-xs font-semibold hover:bg-clay hover:text-canvas transition-colors">
+                <button id="test-resonance-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-clay/40 bg-clay/10 text-clay text-xs font-semibold hover:bg-[#c84b31] hover:text-[#fbf9f5] transition-colors">
                   <span class="w-2 h-2 rounded-full bg-current"></span>
                   Feel the Gentle Buzz
                 </button>
@@ -459,7 +521,7 @@
                   <div>
                     <label class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted block mb-2">Pick a Spot</label>
                     <div class="grid grid-cols-2 gap-2">
-                      <button type="button" data-venue="thirdwave" class="venue-btn px-3 py-2 rounded-xl text-xs font-semibold bg-clay text-canvas transition-colors text-left">Third Wave · BLR</button>
+                      <button type="button" data-venue="thirdwave" class="venue-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#c84b31] text-[#fbf9f5] transition-colors text-left">Third Wave · BLR</button>
                       <button type="button" data-venue="subko" class="venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left">Subko · Bandra</button>
                       <button type="button" data-venue="roastery" class="venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left">Roastery · HYD</button>
                       <button type="button" data-venue="bookstore" class="venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left">Quiet Bookstore (&lt;3)</button>
@@ -478,7 +540,7 @@
                       <span class="font-mono text-[10px] uppercase tracking-[1.6px] text-muted">Walk Mode Toggle</span>
                       <span id="nomad-state-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-forest/15 text-forest">ACTIVE · 2H</span>
                     </div>
-                    <button id="nomad-widget-toggle" type="button" class="w-full h-10 rounded-full bg-obsidian hover:bg-clay text-canvas text-xs font-semibold transition-colors">
+                    <button id="nomad-widget-toggle" type="button" class="w-full h-10 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-xs font-semibold transition-colors">
                       Pause Walk Mode
                     </button>
                   </div>
@@ -617,7 +679,7 @@
 
               <button
                 type="submit"
-                class="w-full h-11 px-6 rounded-full bg-obsidian hover:bg-clay text-canvas text-sm font-semibold transition-colors duration-200"
+                class="w-full h-11 px-6 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-sm font-semibold transition-colors duration-200"
               >
                 Submit City Vote
               </button>
@@ -708,6 +770,14 @@
 
     </main>
 
+      <!-- Editorial Quote 2: Emery Allen -->
+      <section class="max-w-3xl mx-auto px-5 sm:px-8 pb-16 lg:pb-20 text-center space-y-3">
+        <blockquote class="font-serif italic text-2xl sm:text-3xl leading-snug text-ink font-normal">
+          &ldquo;Do you think the universe fights for souls to be together? Some things are too strange and strong to be coincidences.&rdquo;
+        </blockquote>
+        <p class="font-mono text-[10px] uppercase tracking-[2px] text-clay">— Emery Allen</p>
+      </section>
+
     <!-- Dark Obsidian Footer + B2B Venue Partner CTA -->
     <footer class="bg-obsidian text-canvas pt-16 pb-12 lg:pt-24 lg:pb-16">
       <div class="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-12">
@@ -723,7 +793,7 @@
               Vote for your city—or partner your café or bookstore as a verified Wave 1 venue.
             </p>
             <div class="flex flex-wrap lg:justify-end gap-2.5">
-              <a href="#waitlist" class="inline-flex items-center justify-center bg-canvas text-obsidian hover:bg-clay hover:text-canvas transition-colors duration-200 rounded-full px-6 h-11 text-sm font-semibold">
+              <a href="#waitlist" class="inline-flex items-center justify-center bg-canvas text-obsidian hover:bg-[#c84b31] hover:text-[#fbf9f5] transition-colors duration-200 rounded-full px-6 h-11 text-sm font-semibold">
                 Vote For Your City
               </a>
               <button id="open-venue-modal-btn" type="button" class="inline-flex items-center justify-center border border-canvas/30 text-canvas hover:border-chai hover:text-chai transition-colors duration-200 rounded-full px-5 h-11 text-xs font-mono">
@@ -778,7 +848,7 @@
         <input id="venue-lead-name" type="text" required placeholder="Venue name (e.g. Subko Coffee)" class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40" />
         <input id="venue-lead-city" type="text" required placeholder="City &amp; neighborhood (e.g. Mumbai, Bandra W)" class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40" />
         <input id="venue-lead-email" type="email" required placeholder="Owner / manager email" class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40" />
-        <button type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay text-canvas text-sm font-semibold transition-colors">Submit Venue Interest</button>
+        <button type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-sm font-semibold transition-colors">Submit Venue Interest</button>
       </form>
       <div id="venue-lead-feedback" class="hidden rounded-xl bg-forest/10 border border-forest/25 px-4 py-2.5 text-xs text-forest"></div>
     </div>
@@ -821,35 +891,55 @@
           <h1 class="font-serif text-2xl sm:text-3xl font-normal text-ink">Pre-Launch City Vote &amp; Venue Dashboard</h1>
         </div>
         <div class="flex flex-wrap items-center gap-2.5">
-          <button id="export-csv-btn" type="button" class="px-4 h-10 rounded-full border border-borderWarm bg-subtle hover:border-sand text-xs font-semibold text-ink transition-colors">
+          <button id="export-csv-btn" type="button" class="hidden px-4 h-10 rounded-full border border-borderWarm bg-subtle hover:border-sand text-xs font-semibold text-ink transition-colors">
             Export CSV
           </button>
-          <button id="back-to-public-btn" type="button" class="px-5 h-10 rounded-full bg-obsidian hover:bg-clay text-canvas text-xs font-semibold transition-colors">
+          <button id="back-to-public-btn" type="button" class="px-5 h-10 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-xs font-semibold transition-colors">
             ← Back to Public Site
           </button>
         </div>
       </div>
 
-      <!-- Admin Gate -->
+      <!-- Admin Gate (Email-Activated OTP Login) -->
       <div id="admin-gate" class="max-w-md mx-auto bg-canvas border border-borderWarm rounded-2xl p-7 shadow-card space-y-5">
         <div class="space-y-1.5">
           <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Restricted Access</span>
           <h2 class="font-serif text-2xl font-normal text-ink">Sign in to proximi.in/admin</h2>
-          <p class="text-sm text-muted">Enter your server admin passcode to access live voter emails, OS breakdown, and venue partner leads.</p>
+          <p class="text-sm text-muted">Enter your authorized admin email to receive a 6-digit activation code.</p>
         </div>
-        <form id="admin-login-form" class="space-y-3">
+
+        <form id="admin-email-form" class="space-y-3">
           <input
-            id="admin-passcode"
-            type="password"
+            id="admin-email-input"
+            type="email"
             required
-            placeholder="Enter admin passcode"
+            placeholder="hello@proximi.in"
             class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-ink text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
           />
-          <div id="admin-login-error" class="hidden text-xs text-clay font-medium">Incorrect passcode. Please try again.</div>
-          <button type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay text-canvas text-sm font-semibold transition-colors">
-            Unlock Dashboard
+          <button id="send-otp-btn" type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-sm font-semibold transition-colors">
+            Send Activation Code
           </button>
         </form>
+
+        <form id="admin-otp-form" class="hidden space-y-3 pt-2 border-t border-borderWarm">
+          <p id="admin-otp-sent-msg" class="text-xs text-forest font-medium"></p>
+          <input
+            id="admin-otp-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            required
+            placeholder="Enter 6-digit code"
+            class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-ink font-mono tracking-[4px] text-center text-base focus:outline-none focus:ring-2 focus:ring-clay/40"
+          />
+          <button type="submit" class="w-full h-11 rounded-full bg-[#c84b31] hover:bg-obsidian text-[#fbf9f5] text-sm font-semibold transition-colors">
+            Verify &amp; Unlock Dashboard
+          </button>
+        </form>
+
+        <div id="admin-login-error" class="hidden text-xs text-clay font-medium"></div>
+
+
       </div>
 
       <!-- Admin Content -->
@@ -936,9 +1026,10 @@
         <!-- Admin Tabs: Voter Signups vs. Venue Partner Leads -->
         <div class="bg-canvas border border-borderWarm rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
           <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
-            <div class="flex items-center gap-2">
+            <div class="flex flex-wrap items-center gap-2">
               <button type="button" data-admin-tab="voters" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors">Voter Signups</button>
               <button type="button" data-admin-tab="venues" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Venue Partner Leads</button>
+              <button type="button" data-admin-tab="media" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Media Assets</button>
             </div>
             <div id="admin-voter-filters" class="flex flex-wrap gap-2.5">
               <input
@@ -986,6 +1077,17 @@
               <tbody id="admin-venues-body" class="divide-y divide-borderWarm/70"></tbody>
             </table>
           </div>
+
+          <div id="admin-media-panel" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-medium text-ink">Drag &amp; drop images to update live site assets</p>
+                <p class="text-xs text-muted">Strictly scoped to the 4 website image slots below. Images are auto-compressed and saved to Cloudflare D1.</p>
+              </div>
+              <span id="media-save-status" class="font-mono text-xs text-forest min-h-[18px]"></span>
+            </div>
+            <div id="admin-media-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
         </div>
       </div>
 
@@ -996,6 +1098,19 @@
     (function () {
       const STORAGE_KEY = 'proximi_prelaunch_votes_v1';
       const VENUE_LEADS_KEY = 'proximi_venue_leads_v1';
+      const ASSETS_KEY = 'proximi_site_assets_v1';
+      const DEFAULT_ASSETS = {
+        logo: '',
+        hero: '/assets/hero.png',
+        card1: '/assets/cafe.png',
+        card2: '/assets/street.png'
+      };
+      const MEDIA_SLOTS = [
+        { key: 'logo', label: 'Brand Logo (Beside Wordmark)', hint: 'Square PNG/SVG/WebP · sits beside "Proximi"', maxDim: 360, asPng: true },
+        { key: 'hero', label: 'Hero Photo (3:2)', hint: 'Main landing page café terrace photo', maxDim: 1400, asPng: false },
+        { key: 'card1', label: 'Story Card 01 (3:4)', hint: 'Café & Walk Modes card image', maxDim: 1100, asPng: false },
+        { key: 'card2', label: 'Story Card 02 (3:4)', hint: 'Mutual Say-So card image', maxDim: 1100, asPng: false }
+      ];
 
       const BASE_CITY_COUNTS = {
         'Bengaluru': 942,
@@ -1222,7 +1337,10 @@
       appearanceBtns.forEach((btn) => {
         btn.addEventListener('click', () => {
           state.appearance = btn.dataset.appearance;
-    
+          renderAppearance();
+        });
+      });
+
       // Production Cloudflare D1 API Sync (gracefully falls back to local state if offline/local)
       async function syncFromApi() {
         if (window.location.protocol === 'file:') return;
@@ -1247,6 +1365,14 @@
             }));
           }
           renderVotesAndRankings();
+          const assetsRes = await fetch('/api/assets');
+          if (assetsRes.ok) {
+            const assetsJson = await assetsRes.json();
+            if (assetsJson && assetsJson.assets) {
+              customAssets = { ...customAssets, ...assetsJson.assets };
+              applySiteAssets();
+            }
+          }
         } catch (err) {}
       }
 
@@ -1263,10 +1389,6 @@
           return null;
         }
       }
-
-      renderAppearance();
-        });
-      });
 
       document.getElementById('test-resonance-btn').addEventListener('click', () => {
         resonanceWaveEl.classList.remove('hidden');
@@ -1348,7 +1470,7 @@
                 <p class="text-sm text-ink">"Someone spotted your vibe today. Care to connect?"</p>
               </div>
               <div class="flex items-center gap-2 shrink-0">
-                <button type="button" id="sim-accept-btn" class="px-4 h-9 rounded-full bg-obsidian hover:bg-forest text-canvas text-xs font-semibold transition-colors">Accept</button>
+                <button type="button" id="sim-accept-btn" class="px-4 h-9 rounded-full bg-obsidian hover:bg-[#385e38] text-[#fbf9f5] text-xs font-semibold transition-colors">Accept</button>
                 <button type="button" id="sim-decline-btn" class="px-4 h-9 rounded-full border border-borderWarm bg-subtle text-muted hover:text-ink text-xs font-medium transition-colors">Silent Decline</button>
               </div>
             </div>
@@ -1420,7 +1542,7 @@
           venueBtns.forEach((b) => {
             const active = b.dataset.venue === state.selectedVenue;
             b.className = active
-              ? 'venue-btn px-3 py-2 rounded-xl text-xs font-semibold bg-clay text-canvas transition-colors text-left'
+              ? 'venue-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#c84b31] text-[#fbf9f5] transition-colors text-left'
               : 'venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left';
           });
           renderSimulator();
@@ -1441,6 +1563,13 @@
       function renderVotesAndRankings() {
         const rankings = getCityTotals();
         const total = getTotalVotes();
+        const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const barMuted = isDark ? '#e8e2d3' : '#181615';
+        const gridClr = isDark ? '#2e2925' : '#e8e2d3';
+        const tickClr = isDark ? '#b8b0a4' : '#5c564f';
+        const labelClr = isDark ? '#fbf9f5' : '#181615';
+        const doughnutRest = isDark ? '#2e2925' : '#e8e2d3';
+        const doughnutBorder = isDark ? '#1e1b19' : '#fbf9f5';
         const top10 = rankings.slice(0, 10);
         const maxCount = top10.length ? top10[0].count : 1;
         const leader = top10[0];
@@ -1526,14 +1655,15 @@
           const projection = d3.geoMercator().fitExtent([[24, 16], [width - 24, height - 16]], indiaGeo);
           const path = d3.geoPath().projection(projection);
 
+          const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
           svg.append('g')
             .selectAll('path')
             .data(indiaGeo.features || [indiaGeo])
             .enter()
             .append('path')
             .attr('d', path)
-            .attr('fill', '#f3efe6')
-            .attr('stroke', '#cebca8')
+            .attr('fill', isDark ? '#25211e' : '#f3efe6')
+            .attr('stroke', isDark ? '#463f38' : '#cebca8')
             .attr('stroke-width', 0.9);
 
           const top3Names = new Set(rankings.slice(0, 3).map((r) => r.city));
@@ -1567,8 +1697,8 @@
               .attr('cx', coords[0])
               .attr('cy', coords[1])
               .attr('r', radius)
-              .attr('fill', isTop3 ? '#c84b31' : '#181615')
-              .attr('stroke', '#fbf9f5')
+              .attr('fill', isTop3 ? '#c84b31' : (isDark ? '#fbf9f5' : '#181615'))
+              .attr('stroke', isDark ? '#141211' : '#fbf9f5')
               .attr('stroke-width', 1.5)
               .style('cursor', 'pointer');
 
@@ -1589,7 +1719,7 @@
                 .attr('font-family', '"JetBrains Mono", monospace')
                 .attr('font-size', '10px')
                 .attr('font-weight', '600')
-                .attr('fill', '#181615')
+                .attr('fill', isDark ? '#fbf9f5' : '#181615')
                 .text(`#${rank} ${item.city}`);
             }
           });
@@ -1628,7 +1758,7 @@
             datasets: [{
               label: 'Votes',
               data: top10.map((c) => c.count),
-              backgroundColor: top10.map((_, i) => i < 3 ? '#c84b31' : '#181615'),
+              backgroundColor: top10.map((_, i) => i < 3 ? '#c84b31' : barMuted),
               borderRadius: 6
             }]
           },
@@ -1638,8 +1768,8 @@
             maintainAspectRatio: false,
             plugins: { legend: { display: false } },
             scales: {
-              x: { grid: { color: '#e8e2d3' }, ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: '#5c564f' } },
-              y: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: '#181615' } }
+              x: { grid: { color: gridClr }, ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: tickClr } },
+              y: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: labelClr } }
             }
           }
         });
@@ -1652,8 +1782,8 @@
             labels: ['Beta Volunteers', 'Vote-Only Signups'],
             datasets: [{
               data: [totalBeta, voteOnly],
-              backgroundColor: ['#c84b31', '#e8e2d3'],
-              borderColor: '#fbf9f5',
+              backgroundColor: ['#c84b31', doughnutRest],
+              borderColor: doughnutBorder,
               borderWidth: 2
             }]
           },
@@ -1664,7 +1794,7 @@
             plugins: {
               legend: {
                 position: 'right',
-                labels: { font: { family: 'Plus Jakarta Sans', size: 12 }, color: '#181615', usePointStyle: true }
+                labels: { font: { family: 'Plus Jakarta Sans', size: 12 }, color: labelClr, usePointStyle: true }
               }
             }
           }
@@ -1697,7 +1827,7 @@
         document.getElementById('kpi-venue-leads').textContent = `${venues.length} venue partner leads`;
 
         const podiumEl = document.getElementById('admin-top3-podium');
-        const badgeColors = ['bg-clay text-canvas', 'bg-chai text-canvas', 'bg-obsidian text-canvas'];
+        const badgeColors = ['bg-[#c84b31] text-[#fbf9f5]', 'bg-chai text-canvas', 'bg-obsidian text-canvas'];
         podiumEl.innerHTML = rankings.slice(0, 3).map((item, idx) => {
           const betaCount = getBetaCountForCity(item.city);
           const share = total > 0 ? ((item.count / total) * 100).toFixed(1) : '0.0';
@@ -1788,14 +1918,19 @@
               ? 'admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors'
               : 'admin-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors';
           });
+          const mediaPanel = document.getElementById('admin-media-panel');
+          votersPanel.classList.add('hidden');
+          voterFilters.classList.add('hidden');
+          venuesPanel.classList.add('hidden');
+          mediaPanel.classList.add('hidden');
           if (state.adminTab === 'voters') {
             votersPanel.classList.remove('hidden');
             voterFilters.classList.remove('hidden');
-            venuesPanel.classList.add('hidden');
-          } else {
-            votersPanel.classList.add('hidden');
-            voterFilters.classList.add('hidden');
+          } else if (state.adminTab === 'venues') {
             venuesPanel.classList.remove('hidden');
+          } else {
+            mediaPanel.classList.remove('hidden');
+            renderMediaAssetsManager();
           }
         });
       });
@@ -1846,47 +1981,253 @@
         state.adminUnlocked = true;
         adminGate.classList.add('hidden');
         adminContent.classList.remove('hidden');
+        document.getElementById('export-csv-btn').classList.remove('hidden');
         renderAdminDashboard();
       }
 
-      document.getElementById('admin-login-form').addEventListener('submit', async (e) => {
+      let pendingAdminEmail = '';
+      let adminSessionToken = '';
+      let customAssets = loadJson(ASSETS_KEY);
+      if (Array.isArray(customAssets) || typeof customAssets !== 'object' || !customAssets) customAssets = {};
+
+      function applySiteAssets() {
+        const logoImg = document.getElementById('brand-logo-img');
+        const logoDot = document.getElementById('brand-logo-dot');
+        if (customAssets.logo) {
+          logoImg.src = customAssets.logo;
+          logoImg.classList.remove('hidden');
+          logoDot.classList.add('hidden');
+        } else {
+          logoImg.src = '';
+          logoImg.classList.add('hidden');
+          logoDot.classList.remove('hidden');
+        }
+        document.getElementById('hero-main-img').src = customAssets.hero || DEFAULT_ASSETS.hero;
+        document.getElementById('story-card1-img').src = customAssets.card1 || DEFAULT_ASSETS.card1;
+        document.getElementById('story-card2-img').src = customAssets.card2 || DEFAULT_ASSETS.card2;
+      }
+
+      function compressImageFile(file, maxDim, asPng) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const out = asPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.82);
+              resolve(out);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderMediaAssetsManager() {
+        const grid = document.getElementById('admin-media-grid');
+        const statusEl = document.getElementById('media-save-status');
+        if (!grid) return;
+
+        grid.innerHTML = MEDIA_SLOTS.map((slot) => {
+          const currentSrc = customAssets[slot.key] || DEFAULT_ASSETS[slot.key];
+          const hasCustom = Boolean(customAssets[slot.key]);
+          return `
+            <div class="rounded-2xl border border-borderWarm bg-subtle/50 p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-lg text-ink font-normal">${escapeHtml(slot.label)}</h3>
+                  <p class="text-xs text-muted">${escapeHtml(slot.hint)}</p>
+                </div>
+                ${hasCustom ? `<button type="button" data-reset-slot="${slot.key}" class="reset-asset-btn px-2.5 py-1 rounded-full border border-borderWarm bg-canvas text-[11px] font-mono text-clay hover:border-clay transition-colors">Reset</button>` : '<span class="font-mono text-[10px] text-stone uppercase">Default</span>'}
+              </div>
+              <div data-drop-slot="${slot.key}" class="asset-dropzone relative rounded-xl border-2 border-dashed border-sand bg-canvas p-3 flex items-center gap-4 cursor-pointer hover:border-clay transition-colors">
+                <div class="w-20 h-20 rounded-lg bg-subtle border border-borderWarm overflow-hidden flex items-center justify-center shrink-0">
+                  ${currentSrc ? `<img src="${currentSrc}" alt="${escapeHtml(slot.label)}" class="w-full h-full object-cover" />` : '<span class="font-mono text-[10px] text-stone">No Logo</span>'}
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <p class="text-xs font-semibold text-ink">Drag &amp; drop image here</p>
+                  <p class="text-[11px] text-muted">or click to browse (PNG, JPG, WebP)</p>
+                </div>
+                <input type="file" accept="image/*" data-file-slot="${slot.key}" class="hidden" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        async function handleSlotFile(slotKey, file) {
+          if (!file || !file.type.startsWith('image/')) return;
+          const slotMeta = MEDIA_SLOTS.find((s) => s.key === slotKey);
+          if (!slotMeta) return;
+          statusEl.textContent = `Compressing & saving ${slotMeta.label}...`;
+          try {
+            const dataUrl = await compressImageFile(file, slotMeta.maxDim, slotMeta.asPng);
+            customAssets[slotKey] = dataUrl;
+            saveJson(ASSETS_KEY, customAssets);
+            applySiteAssets();
+            renderMediaAssetsManager();
+
+            if (window.location.protocol !== 'file:' && adminSessionToken) {
+              const res = await fetch('/api/admin/assets', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${adminSessionToken}`
+                },
+                body: JSON.stringify({ slot_key: slotKey, data_url: dataUrl })
+              });
+              statusEl.textContent = res.ok ? `✓ Saved ${slotMeta.label} to D1` : 'Saved locally (D1 upload failed)';
+            } else {
+              statusEl.textContent = `✓ Updated ${slotMeta.label}`;
+            }
+          } catch (err) {
+            statusEl.textContent = 'Could not process image.';
+          }
+        }
+
+        grid.querySelectorAll('.asset-dropzone').forEach((zone) => {
+          const slotKey = zone.dataset.dropSlot;
+          const input = zone.querySelector(`input[data-file-slot="${slotKey}"]`);
+          zone.addEventListener('click', () => input.click());
+          input.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) handleSlotFile(slotKey, e.target.files[0]);
+          });
+          zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zone.classList.add('border-clay', 'bg-clay/5');
+          });
+          zone.addEventListener('dragleave', () => {
+            zone.classList.remove('border-clay', 'bg-clay/5');
+          });
+          zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('border-clay', 'bg-clay/5');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleSlotFile(slotKey, e.dataTransfer.files[0]);
+            }
+          });
+        });
+
+        grid.querySelectorAll('.reset-asset-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotKey = btn.dataset.resetSlot;
+            delete customAssets[slotKey];
+            saveJson(ASSETS_KEY, customAssets);
+            applySiteAssets();
+            renderMediaAssetsManager();
+            if (window.location.protocol !== 'file:' && adminSessionToken) {
+              await fetch('/api/admin/assets', {
+                method: 'DELETE',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${adminSessionToken}`
+                },
+                body: JSON.stringify({ slot_key: slotKey })
+              }).catch(() => {});
+            }
+            statusEl.textContent = '✓ Reset to default image';
+          });
+        });
+      }
+
+      async function loadProtectedAdminData(token) {
+        const res = await fetch('/api/admin/data', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Unauthorized');
+        const data = await res.json();
+        if (Array.isArray(data.votes)) {
+          state.userVotes = data.votes.map((v) => ({
+            name: v.name,
+            email: v.email || '— (Vote only)',
+            city: v.city,
+            beta: Boolean(v.is_beta),
+            os: v.device_os || '',
+            time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
+          }));
+        }
+        if (Array.isArray(data.venues)) {
+          state.venueLeads = data.venues.map((v) => ({
+            name: v.venue_name,
+            city: v.city_area,
+            email: v.email,
+            time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
+          }));
+        }
+      }
+
+      document.getElementById('admin-email-form').addEventListener('submit', async (e) => {
         e.preventDefault();
-        const pass = document.getElementById('admin-passcode').value.trim();
+        const email = document.getElementById('admin-email-input').value.trim();
+        const errEl = document.getElementById('admin-login-error');
+        const sendBtn = document.getElementById('send-otp-btn');
+        errEl.classList.add('hidden');
+        if (!email) return;
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending code...';
+        try {
+          const res = await fetch('/api/admin/request-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errEl.textContent = data.error || 'Could not send activation code.';
+            errEl.classList.remove('hidden');
+          } else {
+            pendingAdminEmail = email;
+            document.getElementById('admin-otp-sent-msg').textContent = `6-digit activation code sent to ${email}.`;
+            document.getElementById('admin-otp-form').classList.remove('hidden');
+            document.getElementById('admin-otp-input').focus();
+          }
+        } catch (err) {
+          errEl.textContent = 'Network error while requesting code.';
+          errEl.classList.remove('hidden');
+        } finally {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Resend Activation Code';
+        }
+      });
+
+      document.getElementById('admin-otp-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('admin-otp-input').value.trim();
         const errEl = document.getElementById('admin-login-error');
         errEl.classList.add('hidden');
-        if (!pass) return;
+        if (!pendingAdminEmail || !code) return;
 
         try {
-          const res = await fetch('/api/admin/data', {
-            headers: { 'x-admin-passcode': pass }
+          const res = await fetch('/api/admin/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: pendingAdminEmail, code })
           });
-          if (!res.ok) {
+          const data = await res.json();
+          if (!res.ok || !data.token) {
+            errEl.textContent = data.error || 'Invalid or expired code.';
             errEl.classList.remove('hidden');
             return;
           }
-          const data = await res.json();
-          if (Array.isArray(data.votes)) {
-            state.userVotes = data.votes.map((v) => ({
-              name: v.name,
-              email: v.email || '— (Vote only)',
-              city: v.city,
-              beta: Boolean(v.is_beta),
-              os: v.device_os || '',
-              time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
-            }));
-          }
-          if (Array.isArray(data.venues)) {
-            state.venueLeads = data.venues.map((v) => ({
-              name: v.venue_name,
-              city: v.city_area,
-              email: v.email,
-              time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
-            }));
-          }
-          document.getElementById('admin-passcode').value = '';
+          adminSessionToken = data.token;
+          await loadProtectedAdminData(data.token);
+          document.getElementById('admin-otp-input').value = '';
           unlockAdmin();
         } catch (err) {
-          errEl.textContent = 'Unable to verify passcode right now.';
+          errEl.textContent = 'Unable to verify code right now.';
           errEl.classList.remove('hidden');
         }
       });
@@ -2039,7 +2380,7 @@
         waitlistFeedback.innerHTML = `
           <div>${msg}</div>
           <div class="flex flex-wrap items-center gap-2 pt-1">
-            <button type="button" id="copy-boost-btn" class="px-3 py-1.5 rounded-full bg-forest text-canvas text-xs font-semibold hover:opacity-90 transition-opacity">
+            <button type="button" id="copy-boost-btn" class="px-3 py-1.5 rounded-full bg-[#385e38] text-[#fbf9f5] text-xs font-semibold hover:opacity-90 transition-opacity">
               Copy Share Invite for ${escapeHtml(city)}
             </button>
           </div>
@@ -2078,11 +2419,17 @@
         });
       });
 
+      applySiteAssets();
       renderAppearance();
       renderSimulator();
       renderVotesAndRankings();
       syncRouteFromHash();
       syncFromApi();
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+          if (state.adminUnlocked) renderAdminDashboard();
+        });
+      }
     })();
   </script>
 </body>
