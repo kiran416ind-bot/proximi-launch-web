@@ -1,0 +1,2436 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Proximi — Real-World Dating &amp; Social Discovery (Pre-Launch)</title>
+  <meta name="description" content="Proximi replaces endless swiping with real moments in the same room. Vote for your city to unlock Wave 1 in India." />
+  <meta property="og:title" content="Proximi — Meet who's actually here" />
+  <meta property="og:description" content="No endless swiping or background tracking. Vote to unlock Proximi in your Indian city first." />
+  <meta property="og:type" content="website" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:site" content="@proximiindia" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300;0,9..144,400;0,9..144,500;0,9..144,700;1,9..144,300;1,9..144,400&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/d3@7.9.0/dist/d3.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/topojson-client@3.1.0/dist/topojson-client.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            canvas: 'var(--bg-canvas)',
+            subtle: 'var(--bg-subtle)',
+            ink: 'var(--text-primary)',
+            obsidian: 'var(--btn-obsidian)',
+            clay: 'var(--clay-accent)',
+            chai: 'var(--chai-accent)',
+            muted: 'var(--text-muted)',
+            stone: 'var(--text-stone)',
+            forest: 'var(--forest-color)',
+            borderWarm: 'var(--border-warm)',
+            sand: 'var(--sand-color)',
+          },
+          fontFamily: {
+            serif: ['Fraunces', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+            mono: ['"JetBrains Mono"', 'monospace'],
+          },
+          boxShadow: {
+            editorial: '0 32px 64px -28px rgba(24, 22, 21, 0.30)',
+            deep: '0 40px 80px -32px rgba(24, 22, 21, 0.35)',
+            card: '0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -4px rgba(0, 0, 0, 0.1)',
+          },
+        },
+      },
+    };
+  </script>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg-canvas: #fbf9f5;
+      --bg-subtle: #f3efe6;
+      --text-primary: #181615;
+      --text-muted: #5c564f;
+      --text-stone: #8a8379;
+      --btn-obsidian: #141211;
+      --border-warm: #e8e2d3;
+      --sand-color: #cebca8;
+      --forest-color: #385e38;
+      --clay-accent: #c84b31;
+      --chai-accent: #c46224;
+      --clay: #c84b31;
+      --chai: #d97736;
+      --obsidian: #141211;
+      --border: #e8e2d3;
+    }
+
+    @media (prefers-color-scheme: dark) {
+      :root {
+        --bg-canvas: #141211;
+        --bg-subtle: #1e1b19;
+        --text-primary: #fbf9f5;
+        --text-muted: #b8b0a4;
+        --text-stone: #968e82;
+        --btn-obsidian: #fbf9f5;
+        --border-warm: #2e2925;
+        --sand-color: #463f38;
+        --forest-color: #74c674;
+        --clay-accent: #ef7c63;
+        --chai-accent: #f09a59;
+      }
+      .chai-glow {
+        background-image: radial-gradient(circle, rgba(217, 119, 54, 0.18) 0%, rgba(20, 18, 17, 0) 65%);
+      }
+      /* Keep dark footer permanently rich obsidian with cream text in dark mode */
+      footer {
+        background-color: #0d0c0b !important;
+        color: #fbf9f5 !important;
+        border-top: 1px solid #2e2925;
+      }
+      footer .text-canvas,
+      footer h2,
+      footer a {
+        color: #fbf9f5;
+      }
+      footer a.bg-canvas {
+        background-color: #fbf9f5 !important;
+        color: #141211 !important;
+      }
+      footer a.bg-canvas:hover {
+        background-color: #c84b31 !important;
+        color: #fbf9f5 !important;
+      }
+    }
+
+    body {
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', system-ui, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      overflow-x: hidden;
+    }
+
+    .chai-glow {
+      background-image: radial-gradient(circle, rgba(217, 119, 54, 0.14) 0%, rgba(251, 249, 245, 0) 65%);
+    }
+
+    .hero-scrim {
+      background-image: linear-gradient(to top, rgba(20, 18, 17, 0.85), rgba(20, 18, 17, 0.35), rgba(20, 18, 17, 0.05));
+    }
+
+    .card-scrim {
+      background-image: linear-gradient(to top, rgba(20, 18, 17, 0.85), rgba(20, 18, 17, 0.3), rgba(0, 0, 0, 0));
+    }
+
+    @keyframes pulse-dot {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.45; transform: scale(0.8); }
+    }
+    .animate-pulse-dot {
+      animation: pulse-dot 2s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+    }
+
+    @keyframes resonance-wave {
+      0% { transform: scale(0.85); opacity: 0.75; }
+      100% { transform: scale(1.85); opacity: 0; }
+    }
+    .resonance-ping {
+      animation: resonance-wave 1.8s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+    }
+
+    @keyframes marquee-x {
+      0% { transform: translateX(0px); }
+      100% { transform: translateX(-50%); }
+    }
+    .animate-marquee {
+      display: flex;
+      width: max-content;
+      animation: marquee-x 38s linear infinite;
+    }
+    .marquee-wrap:hover .animate-marquee {
+      animation-play-state: paused;
+    }
+
+    .accordion-item {
+      transition: background-color 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-content {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transition: grid-template-rows 0.32s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.24s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .accordion-item[data-open="true"] .accordion-content {
+      grid-template-rows: 1fr;
+      opacity: 1;
+    }
+    .accordion-inner {
+      min-height: 0;
+      overflow: hidden;
+    }
+    .accordion-inner > div {
+      padding-bottom: 1.25rem;
+    }
+    .accordion-icon {
+      transition: transform 0.25s cubic-bezier(0.4, 0, 0.2, 1), color 0.2s ease;
+    }
+    .accordion-item[data-open="true"] .accordion-icon {
+      transform: rotate(45deg);
+      color: #c84b31;
+    }
+
+    .slide-drawer {
+      display: grid;
+      grid-template-rows: 0fr;
+      opacity: 0;
+      transform: translateY(-6px);
+      transition: grid-template-rows 0.3s cubic-bezier(0.4, 0, 0.2, 1),
+                  opacity 0.25s cubic-bezier(0.4, 0, 0.2, 1),
+                  transform 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .slide-drawer[data-open="true"] {
+      grid-template-rows: 1fr;
+      opacity: 1;
+      transform: translateY(0);
+    }
+    .slide-drawer-inner {
+      overflow: hidden;
+    }
+  </style>
+</head>
+<body class="bg-canvas text-ink selection:bg-clay selection:text-canvas">
+
+  <!-- Sticky Header (z-50) -->
+  <header id="site-header" style="background-color: color-mix(in srgb, var(--bg-canvas) 82%, transparent);" class="fixed top-0 left-0 right-0 z-50 backdrop-blur-xl border-b border-borderWarm transition-all duration-300">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 h-16 flex items-center justify-between gap-4">
+      <a href="#/" id="brand-home-link" class="flex items-center gap-2.5 group">
+        <img id="brand-logo-img" src="" alt="Proximi logo" class="hidden h-7 w-7 rounded-lg object-contain" />
+        <span id="brand-logo-dot" class="relative flex h-2.5 w-2.5">
+          <span class="animate-pulse-dot inline-flex h-2.5 w-2.5 rounded-full bg-clay"></span>
+        </span>
+        <span class="font-serif text-2xl tracking-tight text-ink">Proximi</span>
+        <span class="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[1.8px] text-muted border border-borderWarm bg-subtle px-2 py-0.5 rounded-full">Pre-Launch</span>
+      </a>
+
+      <nav id="public-nav" class="hidden md:flex items-center gap-7 text-sm text-muted">
+        <a href="#how-it-works" class="hover:text-ink transition-colors duration-200">How It Works</a>
+        <a href="#modes" class="hover:text-ink transition-colors duration-200">Café &amp; Walk</a>
+        <a href="#city-rankings" class="hover:text-ink transition-colors duration-200">City Race</a>
+        <a href="#faq" class="hover:text-ink transition-colors duration-200">FAQ</a>
+      </nav>
+
+      <div class="flex items-center gap-2.5">
+        <button id="toggle-admin-btn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-3.5 h-9 rounded-full border border-borderWarm bg-subtle/80 hover:border-sand text-xs font-mono text-muted hover:text-ink transition-colors">
+          <span>admin</span>
+        </button>
+        <a href="#waitlist" id="header-vote-cta" class="hidden sm:inline-flex items-center justify-center bg-obsidian text-canvas hover:bg-clay transition-colors duration-200 rounded-full px-5 h-10 text-sm font-semibold">
+          Vote &amp; Join
+        </a>
+        <button id="mobile-menu-btn" type="button" aria-label="Toggle navigation menu" class="md:hidden inline-flex items-center justify-center w-10 h-10 rounded-full border border-borderWarm bg-canvas text-ink">
+          <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M4 7h16M4 12h16M4 17h16" />
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Mobile Nav Drawer -->
+    <div id="mobile-menu" class="hidden md:hidden border-t border-borderWarm bg-canvas/95 backdrop-blur-xl px-5 py-4 space-y-3">
+      <a href="#how-it-works" class="block py-1.5 text-sm text-ink">How It Works</a>
+      <a href="#modes" class="block py-1.5 text-sm text-ink">Café &amp; Walk</a>
+      <a href="#city-rankings" class="block py-1.5 text-sm text-ink">City Race</a>
+      <a href="#faq" class="block py-1.5 text-sm text-ink">FAQ</a>
+      <button id="mobile-admin-btn" type="button" class="block w-full text-left py-1.5 font-mono text-xs text-clay">Open proximi.in/admin</button>
+      <a href="#waitlist" class="inline-flex items-center justify-center w-full bg-obsidian text-canvas rounded-full py-2.5 text-sm font-semibold">Vote &amp; Join Waitlist</a>
+    </div>
+  </header>
+
+  <!-- ==================== PUBLIC PRE-LAUNCH VIEW ==================== -->
+  <div id="public-view">
+    <main id="top" class="pt-16">
+
+      <!-- 1. Hero Section -->
+      <section class="relative overflow-hidden">
+        <div class="chai-glow pointer-events-none absolute -top-24 left-1/2 -translate-x-1/2 w-[900px] h-[600px]"></div>
+
+        <div class="max-w-[1280px] mx-auto px-5 sm:px-8 pt-12 pb-16 lg:pt-20 lg:pb-24">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-14 items-center">
+
+            <div class="lg:col-span-6 space-y-7 relative z-10">
+              <div class="inline-flex items-center gap-2.5 px-3.5 py-1.5 rounded-full bg-subtle border border-borderWarm">
+                <span class="w-2 h-2 rounded-full bg-clay animate-pulse-dot"></span>
+                <span class="font-mono text-[11px] uppercase tracking-[2px] text-muted">Pre-Launch · Real-World Dating &amp; Social</span>
+              </div>
+
+              <h1 class="font-serif text-[42px] sm:text-[55px] leading-[1.05] tracking-[-1.1px] font-normal text-ink">
+                Meet who's actually <em class="italic text-clay">here</em>—without endless swiping.
+              </h1>
+
+              <p class="text-base sm:text-lg leading-relaxed text-muted max-w-xl">
+                Proximi replaces 25 km swipe queues with real moments in the same room. Notice someone at your café, bookstore, or neighborhood walk—and only connect if you both feel it.
+              </p>
+
+              <div class="flex flex-wrap items-center gap-3 pt-1">
+                <a href="#waitlist" class="inline-flex items-center justify-center bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas transition-colors duration-200 rounded-full px-7 h-12 text-sm font-semibold">
+                  Vote to Unlock Your City
+                </a>
+                <a href="#modes" class="inline-flex items-center justify-center bg-canvas hover:bg-subtle text-ink border border-borderWarm hover:border-sand transition-colors duration-200 rounded-full px-6 h-12 text-sm font-medium">
+                  See How It Feels ↓
+                </a>
+              </div>
+
+              <!-- Subtle Live Pulse Line -->
+              <div class="flex flex-wrap items-center gap-x-4 gap-y-2 pt-2 text-xs text-muted">
+                <span class="inline-flex items-center gap-2">
+                  <span class="w-1.5 h-1.5 rounded-full bg-forest animate-pulse-dot"></span>
+                  <span id="hero-pulse-entry"><strong class="text-ink">Manish</strong> has voted for <strong class="text-clay">Hyderabad</strong></span>
+                </span>
+                <span class="text-borderWarm">·</span>
+                <a href="#city-rankings" class="font-mono text-[11px] text-ink hover:text-clay transition-colors">
+                  <strong id="hero-total-votes">4,284</strong> votes cast →
+                </a>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 relative">
+              <div class="relative rounded-[20px] overflow-hidden shadow-deep border border-borderWarm">
+                <img
+                  id="hero-main-img"
+                  src="/assets/hero.png"
+                  alt="Young adults chatting over filter coffee at a sunlit Indian neighborhood cafe"
+                  class="w-full aspect-[3/2] object-cover block"
+                />
+                <div class="hero-scrim absolute inset-0 pointer-events-none"></div>
+
+                <!-- Floating Venue Vibe Cluster Preview Card -->
+                <div style="background-color: color-mix(in srgb, var(--bg-canvas) 90%, transparent);" class="absolute bottom-4 left-4 right-4 sm:bottom-6 sm:left-6 sm:right-6 backdrop-blur-md rounded-2xl p-4 shadow-card border border-borderWarm flex items-center justify-between gap-4">
+                  <div class="flex items-center gap-3.5 min-w-0">
+                    <div class="w-10 h-10 rounded-full bg-clay/10 border border-clay/30 flex items-center justify-center shrink-0">
+                      <span class="w-3 h-3 rounded-full bg-clay animate-pulse-dot"></span>
+                    </div>
+                    <div class="min-w-0">
+                      <p class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">At This Café · Live Mood</p>
+                      <p class="text-sm font-semibold text-ink truncate">Third Wave, Indiranagar · Looking for: Something Real &amp; Here Tonight</p>
+                    </div>
+                  </div>
+                  <a href="#city-rankings" id="hero-leading-city" class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-forest/10 text-forest font-mono text-[11px] shrink-0 hover:bg-forest/20 transition-colors">
+                    Bengaluru #1
+                  </a>
+                </div>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Live Recent Votes Marquee -->
+      <div class="border-y border-borderWarm bg-subtle/60 py-3.5 overflow-hidden marquee-wrap">
+        <div id="votes-marquee" class="animate-marquee items-center gap-8 font-mono text-[11px] uppercase tracking-[1.8px] text-muted"></div>
+      </div>
+
+      <!-- Editorial Quote 1: Bashir Badr -->
+      <section class="max-w-3xl mx-auto px-5 sm:px-8 pt-14 pb-2 text-center space-y-3">
+        <p class="text-sm sm:text-base text-muted tracking-wide">
+          मुसाफ़िर हैं हम भी, मुसाफ़िर हो तुम भी &nbsp;/&nbsp; किसी मोड़ पर फिर मुलाक़ात होगी
+        </p>
+        <blockquote class="font-serif italic text-2xl sm:text-3xl leading-snug text-ink font-normal">
+          &ldquo;I&rsquo;m a traveler, and so are you—at some turning, our paths will cross again.&rdquo;
+        </blockquote>
+        <p class="font-mono text-[10px] uppercase tracking-[2px] text-clay">— Bashir Badr</p>
+      </section>
+
+      <!-- 3. How It Works / Editorial Gallery (Aligned with AGENT.md) -->
+      <section id="how-it-works" class="py-16 lg:py-24">
+        <div class="max-w-[1280px] mx-auto px-5 sm:px-8">
+          <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+            <div class="max-w-2xl space-y-3">
+              <span class="font-mono text-[11px] uppercase tracking-[2.2px] text-clay block">Made for Real Presence</span>
+              <h2 class="font-serif text-3xl sm:text-5xl leading-[1.05] tracking-[-1.2px] font-normal text-ink">
+                Two gentle ways to meet, <em class="italic">zero</em> background tracking.
+              </h2>
+            </div>
+            <p class="text-sm sm:text-base text-muted max-w-sm">
+              Keep your phone in your pocket. Proximi only works when you tap in—and stays quiet the rest of the time.
+            </p>
+          </div>
+
+          <div id="stories" class="grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8">
+            <article class="group relative rounded-2xl overflow-hidden shadow-editorial border border-borderWarm bg-obsidian">
+              <img
+                id="story-card1-img"
+                src="/assets/cafe.png"
+                alt="Two young people smiling over coffee at a neighborhood bookstore cafe"
+                class="w-full aspect-[3/4] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div class="card-scrim absolute inset-0 pointer-events-none"></div>
+              <div class="absolute bottom-0 left-0 right-0 p-6 text-[#fbf9f5] space-y-2">
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-[#e8d8c3]">01 · Café &amp; Walk Modes</span>
+                <h3 class="font-serif text-2xl leading-snug font-normal">Check into a café or turn on Walk Mode.</h3>
+                <p class="text-sm text-[#fbf9f5]/80 leading-relaxed">
+                  Join a 30-minute window at your favorite café, or switch on Walk Mode for a 2-hour stroll—off the rest of the time.
+                </p>
+              </div>
+            </article>
+
+            <article class="group relative rounded-2xl overflow-hidden shadow-editorial border border-borderWarm bg-obsidian">
+              <img
+                id="story-card2-img"
+                src="/assets/street.png"
+                alt="Friends walking down a tree-lined street at dusk"
+                class="w-full aspect-[3/4] object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+              />
+              <div class="card-scrim absolute inset-0 pointer-events-none"></div>
+              <div class="absolute bottom-0 left-0 right-0 p-6 text-[#fbf9f5] space-y-2">
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-[#e8d8c3]">02 · Mutual Say-So</span>
+                <h3 class="font-serif text-2xl leading-snug font-normal">No cold DMs. No awkward rejections.</h3>
+                <p class="text-sm text-[#fbf9f5]/80 leading-relaxed">
+                  If you both feel a spark, chat opens right away. If not, nobody ever knows.
+                </p>
+              </div>
+            </article>
+
+            <article class="rounded-2xl border border-borderWarm bg-subtle/60 p-7 flex flex-col justify-between shadow-sm">
+              <div class="space-y-4">
+                <div class="w-11 h-11 rounded-full bg-forest/10 border border-forest/25 flex items-center justify-center text-forest">
+                  <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.75" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" d="M9 12.75L11.25 15 15 9.75m-3-7.036A11.959 11.959 0 013.598 6 11.99 11.99 0 003 9.749c0 5.592 3.824 10.29 9 11.623 5.176-1.332 9-6.03 9-11.622 0-1.31-.21-2.571-.598-3.751h-.152c-3.196 0-6.1-1.248-8.25-3.285z" />
+                  </svg>
+                </div>
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-forest block">03 · Calm &amp; Private</span>
+                <h3 class="font-serif text-3xl leading-tight font-normal text-ink">
+                  Start with a sketch. Stay in control.
+                </h3>
+                <p class="text-sm sm:text-base text-muted leading-relaxed">
+                  Begin with a playful sketch or color glow instead of a raw photo. Nothing runs in the background, and quiet spots stay private.
+                </p>
+              </div>
+
+              <div class="pt-6 mt-6 border-t border-borderWarm space-y-3">
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-muted">Background tracking</span>
+                  <span class="font-mono font-medium text-ink">NEVER</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-muted">Quiet spots (&lt; 3 people)</span>
+                  <span class="font-mono font-medium text-forest">STAY PRIVATE</span>
+                </div>
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-muted">Fading chats &amp; blurred photos</span>
+                  <span class="font-mono font-medium text-ink">BUILT-IN</span>
+                </div>
+              </div>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- 4. NEW: 3-Stage Trust Strip + Appearance Mode & Resonance Ring Demo -->
+      <section id="trust-and-modes" class="bg-subtle/60 border-y border-borderWarm py-14 lg:py-20">
+        <div class="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-12">
+          <!-- 3-Stage Trust Timeline -->
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+            <div class="rounded-2xl bg-canvas border border-borderWarm p-5 space-y-2">
+              <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Step 01 · Arrive</span>
+              <h3 class="font-serif text-xl font-normal text-ink">Tap &ldquo;I&rsquo;m Here&rdquo;</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">Only active while you are at a café or on a walk—never running silently in the background or following you across town.</p>
+            </div>
+            <div class="rounded-2xl bg-canvas border border-borderWarm p-5 space-y-2">
+              <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-chai">Step 02 · Spark</span>
+              <h3 class="font-serif text-xl font-normal text-ink">Feel a Quiet Buzz</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">Your phone gives a gentle tap when someone who shares your taste is nearby—so you can keep your phone in your pocket.</p>
+            </div>
+            <div class="rounded-2xl bg-canvas border border-borderWarm p-5 space-y-2">
+              <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-forest">Step 03 · Connect</span>
+              <h3 class="font-serif text-xl font-normal text-ink">Both Say Yes?</h3>
+              <p class="text-xs sm:text-sm text-muted leading-relaxed">Chat opens with fading messages, café icebreakers, and photos that stay blurred until you tap to view.</p>
+            </div>
+          </div>
+
+          <!-- Interactive Appearance Mode & Resonance Ring Preview -->
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center bg-canvas border border-borderWarm rounded-2xl p-6 sm:p-8 shadow-sm">
+            <div class="lg:col-span-6 space-y-4">
+              <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Identity &amp; Serendipity</span>
+              <h3 class="font-serif text-2xl sm:text-3xl font-normal text-ink">Choose how you appear before anyone gets close.</h3>
+              <p class="text-sm text-muted leading-relaxed">
+                Preview how you appear before anyone gets close, or test the <strong>Gentle Buzz</strong>—a subtle tap when someone with your vibe is nearby.
+              </p>
+              <div class="flex flex-wrap gap-2 pt-1">
+                <button type="button" data-appearance="likeness" class="appearance-btn px-4 py-2 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors">Playful Sketch</button>
+                <button type="button" data-appearance="beacon" class="appearance-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Color Glow</button>
+                <button type="button" data-appearance="name" class="appearance-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Name Only</button>
+              </div>
+              <div class="pt-2">
+                <button id="test-resonance-btn" type="button" class="inline-flex items-center gap-2 px-4 py-2 rounded-full border border-clay/40 bg-clay/10 text-clay text-xs font-semibold hover:bg-[#c84b31] hover:text-[#fbf9f5] transition-colors">
+                  <span class="w-2 h-2 rounded-full bg-current"></span>
+                  Feel the Gentle Buzz
+                </button>
+              </div>
+            </div>
+
+            <div class="lg:col-span-6 flex items-center justify-center">
+              <div id="appearance-preview-card" class="w-full max-w-sm rounded-2xl bg-subtle/80 border border-borderWarm p-6 text-center space-y-4 relative overflow-hidden">
+                <div id="resonance-ring-visual" class="relative mx-auto w-24 h-24 rounded-full flex items-center justify-center bg-canvas border border-borderWarm shadow-sm">
+                  <span id="resonance-wave-el" class="hidden absolute inset-0 rounded-full border-2 border-clay resonance-ping"></span>
+                  <span id="appearance-avatar-visual" class="font-serif text-2xl text-clay">M</span>
+                </div>
+                <div>
+                  <p id="appearance-mode-label" class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Mode: Playful Sketch (~70% Lookalike)</p>
+                  <h4 class="font-serif text-2xl text-ink mt-1">Meera</h4>
+                  <p id="appearance-card-sub" class="text-xs text-muted mt-1">Shared interests matched privately on your phone · Real photo hidden until you both say yes</p>
+                </div>
+                <div id="resonance-status-text" class="font-mono text-[11px] text-forest min-h-[18px]"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 5. ADJUSTED: Interactive Venue Mode vs. Nomad Mode Simulator -->
+      <section id="modes" class="bg-canvas py-16 lg:py-24 border-b border-borderWarm">
+        <div class="max-w-[1280px] mx-auto px-5 sm:px-8">
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+
+            <!-- Controls -->
+            <div class="lg:col-span-5 space-y-6">
+              <span class="font-mono text-[11px] uppercase tracking-[2.2px] text-clay block">Interactive Preview</span>
+              <h2 class="font-serif text-3xl sm:text-5xl leading-[1.05] tracking-[-1.2px] font-normal text-ink">
+                Try <em class="italic text-chai">Café Mode</em> &amp; <em class="italic text-clay">Walk Mode</em>.
+              </h2>
+              <p class="text-base text-muted leading-relaxed">
+                No distance numbers or creepiness. Switch modes below to see how Proximi keeps quiet spots private while sparking real-world hellos.
+              </p>
+
+              <!-- Mode Switcher -->
+              <div class="bg-subtle border border-borderWarm rounded-2xl p-5 space-y-5">
+                <div>
+                  <label class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted block mb-2">Pick a Moment</label>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button type="button" data-mode="venue" class="mode-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian text-canvas transition-colors">At a Café</button>
+                    <button type="button" data-mode="nomad" class="mode-btn px-4 py-2.5 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors">On a Walk</button>
+                  </div>
+                </div>
+
+                <!-- Venue Controls -->
+                <div id="venue-controls" class="space-y-4">
+                  <div>
+                    <label class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted block mb-2">Pick a Spot</label>
+                    <div class="grid grid-cols-2 gap-2">
+                      <button type="button" data-venue="thirdwave" class="venue-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#c84b31] text-[#fbf9f5] transition-colors text-left">Third Wave · BLR</button>
+                      <button type="button" data-venue="subko" class="venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left">Subko · Bandra</button>
+                      <button type="button" data-venue="roastery" class="venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left">Roastery · HYD</button>
+                      <button type="button" data-venue="bookstore" class="venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left">Quiet Bookstore (&lt;3)</button>
+                    </div>
+                  </div>
+                  <label class="flex items-center justify-between p-3 rounded-xl bg-canvas border border-borderWarm cursor-pointer">
+                    <span class="text-xs font-medium text-ink">Open to Chat (30-Min Window)</span>
+                    <input id="spotlight-toggle" type="checkbox" checked class="h-4 w-4 accent-clay cursor-pointer" />
+                  </label>
+                </div>
+
+                <!-- Nomad Controls -->
+                <div id="nomad-controls" class="hidden space-y-4">
+                  <div class="p-3.5 rounded-xl bg-canvas border border-borderWarm space-y-2">
+                    <div class="flex items-center justify-between">
+                      <span class="font-mono text-[10px] uppercase tracking-[1.6px] text-muted">Walk Mode Toggle</span>
+                      <span id="nomad-state-badge" class="font-mono text-[10px] px-2 py-0.5 rounded-full bg-forest/15 text-forest">ACTIVE · 2H</span>
+                    </div>
+                    <button id="nomad-widget-toggle" type="button" class="w-full h-10 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-xs font-semibold transition-colors">
+                      Pause Walk Mode
+                    </button>
+                  </div>
+                  <p class="text-xs text-muted leading-relaxed">
+                    Completely off when paused. When active, it pauses automatically near your home or office and never shows distance or direction.
+                  </p>
+                </div>
+              </div>
+            </div>
+
+            <!-- Live Simulator Output -->
+            <div class="lg:col-span-7 space-y-4">
+              <div id="mode-display-panel" class="rounded-2xl bg-subtle/60 border border-borderWarm p-6 space-y-5"></div>
+            </div>
+
+          </div>
+        </div>
+      </section>
+
+      <!-- 6. Wave 1 Launch Race: City Vote Signup + Top 10 Cities Leaderboard -->
+      <section id="city-rankings" class="max-w-[1280px] mx-auto px-5 sm:px-8 py-16 lg:py-24">
+        <div class="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-10">
+          <div class="max-w-2xl space-y-3">
+            <span class="font-mono text-[11px] uppercase tracking-[2.2px] text-clay block">Wave 1 Launch Race</span>
+            <h2 class="font-serif text-3xl sm:text-5xl leading-[1.05] tracking-[-1.2px] font-normal text-ink">
+              Vote to unlock <em class="italic text-chai">your city</em> first.
+            </h2>
+          </div>
+          <span class="font-mono text-xs text-muted bg-subtle border border-borderWarm px-4 py-2 rounded-full">
+            Top 3 cities unlock Wave 1 · <strong id="waitlist-count" class="text-ink font-medium">4,284</strong> total votes
+          </span>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
+          <!-- Left Column: Vote Form + Recent Votes -->
+          <div class="lg:col-span-5 space-y-5">
+            <form id="waitlist" class="bg-subtle/80 border border-borderWarm rounded-2xl p-5 sm:p-6 space-y-3.5 shadow-sm">
+              <div class="space-y-1">
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Cast Your Vote</span>
+                <h3 class="font-serif text-2xl font-normal text-ink">Bring Proximi to your streets</h3>
+              </div>
+
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                <input
+                  id="voter-name"
+                  type="text"
+                  required
+                  maxlength="40"
+                  placeholder="First name (e.g. Manish)"
+                  aria-label="Your first name"
+                  class="h-11 px-4 rounded-xl bg-canvas border border-[#e7e1d4] text-ink placeholder:text-stone text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
+                />
+                <select
+                  id="city-select"
+                  aria-label="Select Indian city to vote for"
+                  class="h-11 px-4 rounded-xl bg-canvas border border-[#e7e1d4] text-ink text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
+                >
+                  <option value="Ahmedabad">Ahmedabad</option>
+                  <option value="Bengaluru">Bengaluru</option>
+                  <option value="Bhopal">Bhopal</option>
+                  <option value="Bhubaneswar">Bhubaneswar</option>
+                  <option value="Chandigarh">Chandigarh</option>
+                  <option value="Chennai">Chennai</option>
+                  <option value="Coimbatore">Coimbatore</option>
+                  <option value="Dehradun">Dehradun</option>
+                  <option value="Delhi NCR">Delhi NCR</option>
+                  <option value="Goa">Goa</option>
+                  <option value="Guwahati">Guwahati</option>
+                  <option value="Hyderabad" selected>Hyderabad</option>
+                  <option value="Indore">Indore</option>
+                  <option value="Jaipur">Jaipur</option>
+                  <option value="Kochi">Kochi</option>
+                  <option value="Kolkata">Kolkata</option>
+                  <option value="Lucknow">Lucknow</option>
+                  <option value="Ludhiana">Ludhiana</option>
+                  <option value="Mumbai">Mumbai</option>
+                  <option value="Mysuru">Mysuru</option>
+                  <option value="Nagpur">Nagpur</option>
+                  <option value="Nashik">Nashik</option>
+                  <option value="Patna">Patna</option>
+                  <option value="Pune">Pune</option>
+                  <option value="Surat">Surat</option>
+                  <option value="Thiruvananthapuram">Thiruvananthapuram</option>
+                  <option value="Vadodara">Vadodara</option>
+                  <option value="Visakhapatnam">Visakhapatnam</option>
+                  <option value="__custom__">Other Indian City...</option>
+                </select>
+              </div>
+
+              <div id="custom-city-wrap" class="hidden">
+                <input
+                  id="custom-city-input"
+                  type="text"
+                  maxlength="40"
+                  placeholder="Enter your city name"
+                  aria-label="Custom city name"
+                  class="w-full h-11 px-4 rounded-xl bg-canvas border border-[#e7e1d4] text-ink placeholder:text-stone text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
+                />
+              </div>
+
+              <!-- Beta Testing Volunteer Toggle -->
+              <label for="beta-volunteer-checkbox" class="flex items-start gap-3 p-3 rounded-xl bg-canvas/85 border border-borderWarm cursor-pointer hover:border-sand transition-colors select-none">
+                <input
+                  id="beta-volunteer-checkbox"
+                  type="checkbox"
+                  class="mt-0.5 h-4 w-4 rounded border-sand text-clay accent-clay cursor-pointer"
+                />
+                <span class="text-xs sm:text-sm text-ink leading-snug">
+                  <strong class="font-semibold">Volunteer for the Beta Testing Program</strong>
+                  <span class="block text-xs text-muted mt-0.5">Get early app builds &amp; invite-only neighborhood café drops.</span>
+                </span>
+              </label>
+
+              <!-- Sliding Email + OS Entry -->
+              <div id="beta-email-drawer" class="slide-drawer" data-open="false" aria-hidden="true">
+                <div class="slide-drawer-inner">
+                  <div class="pt-0.5 pb-1 space-y-2.5">
+                    <input
+                      id="waitlist-email"
+                      type="email"
+                      placeholder="Enter your email for beta access (you@example.com)"
+                      aria-label="Email address for beta testing program"
+                      class="w-full h-11 px-4 rounded-xl bg-canvas border border-[#e7e1d4] text-ink placeholder:text-stone text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
+                    />
+                    <div class="flex items-center justify-between gap-2 px-1">
+                      <span class="font-mono text-[10px] uppercase tracking-[1.6px] text-muted">Device OS:</span>
+                      <div class="flex gap-1.5">
+                        <button type="button" data-os="Android" class="os-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors">Android</button>
+                        <button type="button" data-os="iOS" class="os-pill px-3 py-1 rounded-full text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors">iOS</button>
+                      </div>
+                    </div>
+                    <p class="text-[11px] text-stone px-1">Used only for Wave 1 beta invites. <button type="button" id="inline-privacy-btn" class="underline hover:text-ink">Privacy Policy</button></p>
+                  </div>
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                class="w-full h-11 px-6 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-sm font-semibold transition-colors duration-200"
+              >
+                Submit City Vote
+              </button>
+
+              <!-- Dynamic Waitlist Confirmation + Share Boost -->
+              <div id="waitlist-feedback" class="hidden rounded-xl bg-forest/10 border border-forest/25 px-4 py-3 text-sm text-forest space-y-2.5"></div>
+            </form>
+
+            <!-- Recent Live Signups -->
+            <div class="bg-canvas border border-borderWarm rounded-2xl p-5 space-y-3 shadow-sm">
+              <div class="flex items-center justify-between">
+                <h3 class="font-serif text-lg font-normal text-ink">Recent City Votes</h3>
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-forest flex items-center gap-1.5">
+                  <span class="w-1.5 h-1.5 rounded-full bg-forest animate-pulse-dot"></span>
+                  Live
+                </span>
+              </div>
+              <div id="recent-votes-feed" class="divide-y divide-borderWarm/70 text-sm"></div>
+            </div>
+          </div>
+
+          <!-- Right Column: Top 10 Cities Ranking Bars -->
+          <div id="top10-list" class="lg:col-span-7 bg-subtle/60 border border-borderWarm rounded-2xl p-5 sm:p-7 space-y-4"></div>
+        </div>
+      </section>
+
+      <!-- 7. FAQ Section (5 Accordion Instances aligned with AGENT.md) -->
+      <section id="faq" class="max-w-[768px] mx-auto px-5 sm:px-8 pb-16 lg:pb-24">
+        <div class="space-y-3 mb-10">
+          <span class="font-mono text-[11px] uppercase tracking-[2.2px] text-clay block">Questions</span>
+          <h2 class="font-serif text-3xl sm:text-5xl leading-[1.05] tracking-[-1.2px] font-normal text-ink">
+            Before you step out.
+          </h2>
+        </div>
+
+        <div id="faq-list" class="divide-y divide-borderWarm border-y border-borderWarm">
+          <div class="accordion-item" data-open="true">
+            <button type="button" class="accordion-trigger w-full py-6 flex items-center justify-between gap-4 text-left text-lg sm:text-xl font-medium text-ink hover:text-clay transition-colors">
+              <span>Does Proximi track my location in the background?</span>
+              <span class="accordion-icon text-2xl leading-none font-light text-muted shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner text-sm sm:text-base text-muted leading-relaxed"><div>Never. Nothing runs in the background. Proximi only checks who is around when you tap into a café or turn on Walk Mode—and turns off the moment you leave.</div></div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" class="accordion-trigger w-full py-6 flex items-center justify-between gap-4 text-left text-lg sm:text-xl font-medium text-ink hover:text-clay transition-colors">
+              <span>How do you keep bots and catfish out without saving my photos?</span>
+              <span class="accordion-icon text-2xl leading-none font-light text-muted shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner text-sm sm:text-base text-muted leading-relaxed"><div>One quick 2-second real-person check keeps bots and fake profiles out, and disappears immediately—never saved and never shown as your profile photo. By default, you start with a playful sketch or color glow until you both say yes.</div></div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" class="accordion-trigger w-full py-6 flex items-center justify-between gap-4 text-left text-lg sm:text-xl font-medium text-ink hover:text-clay transition-colors">
+              <span>What happens if a café only has one or two people?</span>
+              <span class="accordion-icon text-2xl leading-none font-light text-muted shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner text-sm sm:text-base text-muted leading-relaxed"><div>Quiet spots stay private automatically. When fewer than three people are checked in, exact numbers are hidden and replaced with <em>"A few people around"</em> so nobody can be singled out.</div></div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" class="accordion-trigger w-full py-6 flex items-center justify-between gap-4 text-left text-lg sm:text-xl font-medium text-ink hover:text-clay transition-colors">
+              <span>Are my crossed paths or chats saved forever?</span>
+              <span class="accordion-icon text-2xl leading-none font-light text-muted shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner text-sm sm:text-base text-muted leading-relaxed"><div>Never. Your crossed paths stay only on your phone with broad time labels (like Morning or Evening) and vanish automatically after 24–48 hours. Fading chats clear out when you leave.</div></div>
+            </div>
+          </div>
+
+          <div class="accordion-item" data-open="false">
+            <button type="button" class="accordion-trigger w-full py-6 flex items-center justify-between gap-4 text-left text-lg sm:text-xl font-medium text-ink hover:text-clay transition-colors">
+              <span>How is the Wave 1 launch city decided?</span>
+              <span class="accordion-icon text-2xl leading-none font-light text-muted shrink-0">+</span>
+            </button>
+            <div class="accordion-content">
+              <div class="accordion-inner text-sm sm:text-base text-muted leading-relaxed"><div>No launch city is locked yet—your community vote decides. The Top 3 cities on our live leaderboard will unlock Wave 1 first so every neighborhood starts with real density.</div></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+      <!-- Editorial Quote 2: Emery Allen -->
+      <section class="max-w-3xl mx-auto px-5 sm:px-8 pb-16 lg:pb-20 text-center space-y-3">
+        <blockquote class="font-serif italic text-2xl sm:text-3xl leading-snug text-ink font-normal">
+          &ldquo;Do you think the universe fights for souls to be together? Some things are too strange and strong to be coincidences.&rdquo;
+        </blockquote>
+        <p class="font-mono text-[10px] uppercase tracking-[2px] text-clay">— Emery Allen</p>
+      </section>
+
+    <!-- Dark Obsidian Footer + B2B Venue Partner CTA -->
+    <footer class="bg-obsidian text-canvas pt-16 pb-12 lg:pt-24 lg:pb-16">
+      <div class="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-12">
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+          <div class="lg:col-span-8">
+            <span class="font-mono text-[11px] uppercase tracking-[2.2px] text-chai block mb-4">Pre-Launch · India</span>
+            <h2 class="font-serif text-5xl sm:text-7xl lg:text-[88px] leading-[1.05] tracking-[-2.2px] font-normal">
+              Step outside.<br /><em class="italic text-clay">Be found.</em>
+            </h2>
+          </div>
+          <div class="lg:col-span-4 lg:text-right space-y-3">
+            <p class="text-sm text-canvas/75 max-w-xs lg:ml-auto">
+              Vote for your city—or partner your café or bookstore as a verified Wave 1 venue.
+            </p>
+            <div class="flex flex-wrap lg:justify-end gap-2.5">
+              <a href="#waitlist" class="inline-flex items-center justify-center bg-canvas text-obsidian hover:bg-[#c84b31] hover:text-[#fbf9f5] transition-colors duration-200 rounded-full px-6 h-11 text-sm font-semibold">
+                Vote For Your City
+              </a>
+              <button id="open-venue-modal-btn" type="button" class="inline-flex items-center justify-center border border-canvas/30 text-canvas hover:border-chai hover:text-chai transition-colors duration-200 rounded-full px-5 h-11 text-xs font-mono">
+                Partner Your Venue
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-8 border-t border-canvas/15 flex flex-col lg:flex-row items-start lg:items-center justify-between gap-6 text-xs text-canvas/70">
+          <div class="flex flex-wrap items-center gap-4">
+            <span class="font-serif text-lg text-canvas">Proximi</span>
+            <span class="text-canvas/30">·</span>
+            <a href="mailto:hello@proximi.in" class="font-mono text-[11px] text-canvas/80 hover:text-chai transition-colors">hello@proximi.in</a>
+            <span class="text-canvas/30">·</span>
+            <a href="https://x.com/proximiindia" target="_blank" rel="noopener noreferrer" aria-label="Proximi on X" class="inline-flex items-center gap-1.5 font-mono text-[11px] hover:text-canvas transition-colors">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor"><path d="M18.244 2.25h3.308l-7.227 8.26 8.502 11.24H16.17l-5.214-6.817L4.99 21.75H1.68l7.73-8.835L1.254 2.25H8.08l4.713 6.231zm-1.161 17.52h1.833L7.084 4.126H5.117z"/></svg>
+              <span>@proximiindia</span>
+            </a>
+            <a href="https://instagram.com/proximiindia" target="_blank" rel="noopener noreferrer" aria-label="Proximi on Instagram" class="inline-flex items-center gap-1.5 font-mono text-[11px] hover:text-canvas transition-colors">
+              <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="2" width="20" height="20" rx="5"/><circle cx="12" cy="12" r="4"/><circle cx="17.5" cy="6.5" r="1" fill="currentColor" stroke="none"/></svg>
+              <span>@proximiindia</span>
+            </a>
+          </div>
+          <div class="flex flex-wrap items-center gap-5 font-mono text-[11px]">
+            <a href="#how-it-works" class="hover:text-canvas transition-colors">How It Works</a>
+            <a href="#modes" class="hover:text-canvas transition-colors">Café &amp; Walk</a>
+            <a href="#city-rankings" class="hover:text-canvas transition-colors">City Race</a>
+            <button id="open-privacy-modal-btn" type="button" class="hover:text-canvas transition-colors">Privacy &amp; Terms</button>
+            <button id="footer-admin-btn" type="button" class="text-chai hover:text-canvas transition-colors">proximi.in/admin</button>
+            <span>© 2026 Proximi India</span>
+          </div>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- B2B Venue Partner Modal -->
+  <div id="venue-partner-modal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-canvas border border-borderWarm rounded-2xl max-w-md w-full p-6 space-y-4 shadow-deep relative">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">B2B Venue Partnerships</span>
+          <h3 class="font-serif text-2xl text-ink font-normal mt-0.5">Feature your café or third place</h3>
+        </div>
+        <button id="close-venue-modal-btn" type="button" aria-label="Close modal" class="w-8 h-8 rounded-full border border-borderWarm text-muted hover:text-ink flex items-center justify-center">×</button>
+      </div>
+      <p class="text-xs sm:text-sm text-muted leading-relaxed">
+        Verified partner venues get featured map pins and Spotlight nights—with zero access to individual user identities or chat logs.
+      </p>
+      <form id="venue-partner-form" class="space-y-3">
+        <input id="venue-lead-name" type="text" required placeholder="Venue name (e.g. Subko Coffee)" class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40" />
+        <input id="venue-lead-city" type="text" required placeholder="City &amp; neighborhood (e.g. Mumbai, Bandra W)" class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40" />
+        <input id="venue-lead-email" type="email" required placeholder="Owner / manager email" class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40" />
+        <button type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-sm font-semibold transition-colors">Submit Venue Interest</button>
+      </form>
+      <div id="venue-lead-feedback" class="hidden rounded-xl bg-forest/10 border border-forest/25 px-4 py-2.5 text-xs text-forest"></div>
+    </div>
+  </div>
+
+
+  <!-- Privacy Policy & Terms Modal -->
+  <div id="privacy-modal" class="hidden fixed inset-0 z-50 bg-obsidian/70 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="bg-canvas border border-borderWarm rounded-2xl max-w-lg w-full p-6 sm:p-7 space-y-4 shadow-deep relative max-h-[85vh] overflow-y-auto">
+      <div class="flex items-start justify-between gap-3">
+        <div>
+          <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">India DPDP Aligned</span>
+          <h3 class="font-serif text-2xl text-ink font-normal mt-0.5">Privacy Policy &amp; Terms</h3>
+        </div>
+        <button id="close-privacy-modal-btn" type="button" aria-label="Close privacy modal" class="w-8 h-8 rounded-full border border-borderWarm text-muted hover:text-ink flex items-center justify-center">×</button>
+      </div>
+      <div class="space-y-3 text-xs sm:text-sm text-muted leading-relaxed">
+        <p><strong class="text-ink">What we collect on this pre-launch site:</strong> Your first name and city vote to rank launch cities. If you opt into the Beta Testing Program, we also collect your email and device OS (Android/iOS) solely to send Wave 1 test invites.</p>
+        <p><strong class="text-ink">Zero background tracking or data selling:</strong> We never sell your email, never run third-party ad trackers, and never store background location trails.</p>
+        <p><strong class="text-ink">Venue Partner inquiries:</strong> Business contact details submitted through Partner Your Venue are used solely to coordinate Wave 1 café and third-place partnerships.</p>
+        <p><strong class="text-ink">Your rights &amp; data deletion:</strong> You can request deletion or update of your pre-launch data anytime by emailing <a href="mailto:hello@proximi.in" class="text-clay underline">hello@proximi.in</a>.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== ADMIN DASHBOARD VIEW (proximi.in/admin) ==================== -->
+  <div id="admin-view" class="hidden pt-20 pb-16 min-h-screen bg-subtle/40">
+    <div class="max-w-[1280px] mx-auto px-5 sm:px-8 space-y-8">
+
+      <!-- Admin Top Bar -->
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 bg-canvas border border-borderWarm rounded-2xl p-5 shadow-sm">
+        <div class="space-y-1">
+          <div class="flex items-center gap-2.5">
+            <span class="font-mono text-xs px-2.5 py-1 rounded-full bg-obsidian text-canvas">proximi.in/admin</span>
+            <span class="font-mono text-[11px] text-forest flex items-center gap-1.5">
+              <span class="w-1.5 h-1.5 rounded-full bg-forest animate-pulse-dot"></span>
+              Live Vote Ledger
+            </span>
+          </div>
+          <h1 class="font-serif text-2xl sm:text-3xl font-normal text-ink">Pre-Launch City Vote &amp; Venue Dashboard</h1>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5">
+          <button id="export-csv-btn" type="button" class="hidden px-4 h-10 rounded-full border border-borderWarm bg-subtle hover:border-sand text-xs font-semibold text-ink transition-colors">
+            Export CSV
+          </button>
+          <button id="back-to-public-btn" type="button" class="px-5 h-10 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-xs font-semibold transition-colors">
+            ← Back to Public Site
+          </button>
+        </div>
+      </div>
+
+      <!-- Admin Gate (Email-Activated OTP Login) -->
+      <div id="admin-gate" class="max-w-md mx-auto bg-canvas border border-borderWarm rounded-2xl p-7 shadow-card space-y-5">
+        <div class="space-y-1.5">
+          <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Restricted Access</span>
+          <h2 class="font-serif text-2xl font-normal text-ink">Sign in to proximi.in/admin</h2>
+          <p class="text-sm text-muted">Enter your authorized admin email to receive a 6-digit activation code.</p>
+        </div>
+
+        <form id="admin-email-form" class="space-y-3">
+          <input
+            id="admin-email-input"
+            type="email"
+            required
+            placeholder="hello@proximi.in"
+            class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-ink text-sm focus:outline-none focus:ring-2 focus:ring-clay/40"
+          />
+          <button id="send-otp-btn" type="submit" class="w-full h-11 rounded-full bg-obsidian hover:bg-clay hover:text-[#fbf9f5] text-canvas text-sm font-semibold transition-colors">
+            Send Activation Code
+          </button>
+        </form>
+
+        <form id="admin-otp-form" class="hidden space-y-3 pt-2 border-t border-borderWarm">
+          <p id="admin-otp-sent-msg" class="text-xs text-forest font-medium"></p>
+          <input
+            id="admin-otp-input"
+            type="text"
+            inputmode="numeric"
+            maxlength="6"
+            required
+            placeholder="Enter 6-digit code"
+            class="w-full h-11 px-4 rounded-xl bg-subtle border border-borderWarm text-ink font-mono tracking-[4px] text-center text-base focus:outline-none focus:ring-2 focus:ring-clay/40"
+          />
+          <button type="submit" class="w-full h-11 rounded-full bg-[#c84b31] hover:bg-obsidian text-[#fbf9f5] text-sm font-semibold transition-colors">
+            Verify &amp; Unlock Dashboard
+          </button>
+        </form>
+
+        <div id="admin-login-error" class="hidden text-xs text-clay font-medium"></div>
+
+
+      </div>
+
+      <!-- Admin Content -->
+      <div id="admin-dashboard-content" class="hidden space-y-6">
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div class="bg-canvas border border-borderWarm rounded-2xl p-5 shadow-sm">
+            <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted">Total Votes Recorded</span>
+            <p id="kpi-total-votes" class="font-serif text-3xl text-ink mt-1">4,284</p>
+            <p class="font-mono text-[11px] text-stone mt-1">Across India</p>
+          </div>
+          <div class="bg-canvas border border-borderWarm rounded-2xl p-5 shadow-sm">
+            <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Beta Tester Signups</span>
+            <p id="kpi-beta-signups" class="font-serif text-3xl text-clay mt-1">1,886</p>
+            <p id="kpi-beta-rate" class="font-mono text-[11px] text-muted mt-1">44.0% opt-in rate</p>
+          </div>
+          <div class="bg-canvas border border-borderWarm rounded-2xl p-5 shadow-sm">
+            <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted">Leading City</span>
+            <p id="kpi-leading-city" class="font-serif text-3xl text-ink mt-1">Bengaluru</p>
+            <p id="kpi-leading-share" class="font-mono text-[11px] text-forest mt-1">22.0% of all votes</p>
+          </div>
+          <div class="bg-canvas border border-borderWarm rounded-2xl p-5 shadow-sm">
+            <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted">Beta OS &amp; Venues</span>
+            <p id="kpi-os-split" class="font-serif text-2xl text-ink mt-1">64% Android · 36% iOS</p>
+            <p id="kpi-venue-leads" class="font-mono text-[11px] text-stone mt-1">3 venue partner leads</p>
+          </div>
+        </div>
+
+        <!-- Top 3 Cities Executive Podium -->
+        <div class="bg-canvas border border-borderWarm rounded-2xl p-5 sm:p-6 shadow-sm space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div>
+              <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Launch Shortlist</span>
+              <h2 class="font-serif text-xl sm:text-2xl font-normal text-ink">Top 3 Cities Leading the Poll</h2>
+            </div>
+            <span class="font-mono text-[11px] text-muted">Highlighted in clay on the India map below</span>
+          </div>
+          <div id="admin-top3-podium" class="grid grid-cols-1 md:grid-cols-3 gap-4"></div>
+        </div>
+
+        <!-- Visual Analytics: India Map + Charts -->
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-stretch">
+          <div class="lg:col-span-6 bg-canvas border border-borderWarm rounded-2xl p-5 sm:p-6 shadow-sm flex flex-col justify-between space-y-4">
+            <div class="flex items-start justify-between gap-3">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">Geographic Demand</span>
+                <h2 class="font-serif text-xl font-normal text-ink">India City Vote Map</h2>
+              </div>
+              <div class="flex items-center gap-3 font-mono text-[10px] text-muted">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-clay inline-block"></span>Top 3</span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2 h-2 rounded-full bg-ink/70 inline-block"></span>Other Cities</span>
+              </div>
+            </div>
+
+            <div id="india-map-wrap" class="relative w-full h-[380px] rounded-xl bg-subtle/60 border border-borderWarm overflow-hidden flex items-center justify-center">
+              <svg id="india-map-svg" class="w-full h-full"></svg>
+              <div id="india-map-tooltip" class="hidden pointer-events-none absolute z-10 px-3 py-2 rounded-xl bg-obsidian text-canvas text-xs shadow-card font-mono"></div>
+            </div>
+          </div>
+
+          <div class="lg:col-span-6 space-y-6 flex flex-col justify-between">
+            <div class="bg-canvas border border-borderWarm rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted">Vote Distribution</span>
+                <h2 class="font-serif text-lg font-normal text-ink">Top 10 Cities Comparison</h2>
+              </div>
+              <div class="relative h-56">
+                <canvas id="admin-cities-chart"></canvas>
+              </div>
+            </div>
+
+            <div class="bg-canvas border border-borderWarm rounded-2xl p-5 sm:p-6 shadow-sm space-y-3">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-muted">Volunteer Funnel</span>
+                <h2 class="font-serif text-lg font-normal text-ink">Beta Testers vs. Vote-Only</h2>
+              </div>
+              <div class="relative h-44">
+                <canvas id="admin-beta-chart"></canvas>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Admin Tabs: Voter Signups vs. Venue Partner Leads -->
+        <div class="bg-canvas border border-borderWarm rounded-2xl p-5 sm:p-6 space-y-4 shadow-sm">
+          <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            <div class="flex flex-wrap items-center gap-2">
+              <button type="button" data-admin-tab="voters" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors">Voter Signups</button>
+              <button type="button" data-admin-tab="venues" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Venue Partner Leads</button>
+              <button type="button" data-admin-tab="media" class="admin-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors">Media Assets</button>
+            </div>
+            <div id="admin-voter-filters" class="flex flex-wrap gap-2.5">
+              <input
+                id="admin-search"
+                type="search"
+                placeholder="Search name, email, or city..."
+                class="h-10 px-3.5 rounded-xl bg-subtle border border-borderWarm text-sm text-ink placeholder:text-stone focus:outline-none focus:ring-2 focus:ring-clay/40"
+              />
+              <select id="admin-city-filter" class="h-10 px-3.5 rounded-xl bg-subtle border border-borderWarm text-sm text-ink focus:outline-none">
+                <option value="ALL">All Cities</option>
+              </select>
+              <select id="admin-beta-filter" class="h-10 px-3.5 rounded-xl bg-subtle border border-borderWarm text-sm text-ink focus:outline-none">
+                <option value="ALL">All Voters</option>
+                <option value="BETA">Beta Testers Only</option>
+                <option value="VOTE_ONLY">Vote-Only</option>
+              </select>
+            </div>
+          </div>
+
+          <div id="admin-voters-panel" class="overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-borderWarm font-mono text-[10px] uppercase tracking-[1.8px] text-muted">
+                  <th class="py-3 pr-4">Name</th>
+                  <th class="py-3 pr-4">Email</th>
+                  <th class="py-3 pr-4">City Voted</th>
+                  <th class="py-3 pr-4">Program &amp; OS</th>
+                  <th class="py-3">Recorded</th>
+                </tr>
+              </thead>
+              <tbody id="admin-table-body" class="divide-y divide-borderWarm/70"></tbody>
+            </table>
+          </div>
+
+          <div id="admin-venues-panel" class="hidden overflow-x-auto">
+            <table class="w-full text-left border-collapse text-sm">
+              <thead>
+                <tr class="border-b border-borderWarm font-mono text-[10px] uppercase tracking-[1.8px] text-muted">
+                  <th class="py-3 pr-4">Venue Name</th>
+                  <th class="py-3 pr-4">City &amp; Area</th>
+                  <th class="py-3 pr-4">Contact Email</th>
+                  <th class="py-3">Submitted</th>
+                </tr>
+              </thead>
+              <tbody id="admin-venues-body" class="divide-y divide-borderWarm/70"></tbody>
+            </table>
+          </div>
+
+          <div id="admin-media-panel" class="hidden space-y-5">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+              <div>
+                <p class="text-sm font-medium text-ink">Drag &amp; drop images to update live site assets</p>
+                <p class="text-xs text-muted">Strictly scoped to the 4 website image slots below. Images are auto-compressed and saved to Cloudflare D1.</p>
+              </div>
+              <span id="media-save-status" class="font-mono text-xs text-forest min-h-[18px]"></span>
+            </div>
+            <div id="admin-media-grid" class="grid grid-cols-1 md:grid-cols-2 gap-4"></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const STORAGE_KEY = 'proximi_prelaunch_votes_v1';
+      const VENUE_LEADS_KEY = 'proximi_venue_leads_v1';
+      const ASSETS_KEY = 'proximi_site_assets_v1';
+      const DEFAULT_ASSETS = {
+        logo: '',
+        hero: '/assets/hero.png',
+        card1: '/assets/cafe.png',
+        card2: '/assets/street.png'
+      };
+      const MEDIA_SLOTS = [
+        { key: 'logo', label: 'Brand Logo (Beside Wordmark)', hint: 'Square PNG/SVG/WebP · sits beside "Proximi"', maxDim: 360, asPng: true },
+        { key: 'hero', label: 'Hero Photo (3:2)', hint: 'Main landing page café terrace photo', maxDim: 1400, asPng: false },
+        { key: 'card1', label: 'Story Card 01 (3:4)', hint: 'Café & Walk Modes card image', maxDim: 1100, asPng: false },
+        { key: 'card2', label: 'Story Card 02 (3:4)', hint: 'Mutual Say-So card image', maxDim: 1100, asPng: false }
+      ];
+
+      const BASE_CITY_COUNTS = {
+        'Bengaluru': 942,
+        'Mumbai': 815,
+        'Hyderabad': 704,
+        'Delhi NCR': 648,
+        'Pune': 412,
+        'Chennai': 265,
+        'Kolkata': 189,
+        'Ahmedabad': 118,
+        'Jaipur': 98,
+        'Kochi': 62,
+        'Chandigarh': 31
+      };
+
+      const BASE_BETA_COUNTS = {
+        'Bengaluru': 438,
+        'Mumbai': 362,
+        'Hyderabad': 329,
+        'Delhi NCR': 271,
+        'Pune': 184,
+        'Chennai': 108,
+        'Kolkata': 74,
+        'Ahmedabad': 42,
+        'Jaipur': 36,
+        'Kochi': 28,
+        'Chandigarh': 14
+      };
+
+      const CITY_COORDS = {
+        'Ahmedabad': [72.62, 23.03],
+        'Bengaluru': [77.59, 12.97],
+        'Bhopal': [77.40, 23.27],
+        'Bhubaneswar': [85.82, 20.30],
+        'Chandigarh': [76.79, 30.73],
+        'Chennai': [80.27, 13.08],
+        'Coimbatore': [76.96, 10.99],
+        'Dehradun': [78.03, 30.32],
+        'Delhi NCR': [77.21, 28.66],
+        'Goa': [73.82, 15.49],
+        'Guwahati': [91.74, 26.14],
+        'Hyderabad': [78.47, 17.38],
+        'Indore': [75.86, 22.72],
+        'Jaipur': [75.79, 26.91],
+        'Kochi': [76.22, 10.02],
+        'Kolkata': [88.36, 22.57],
+        'Lucknow': [80.95, 26.85],
+        'Ludhiana': [75.85, 30.90],
+        'Mumbai': [72.88, 19.08],
+        'Mysuru': [76.64, 12.30],
+        'Nagpur': [79.09, 21.15],
+        'Nashik': [73.79, 20.01],
+        'Patna': [85.14, 25.61],
+        'Pune': [73.87, 18.53],
+        'Surat': [72.90, 20.97],
+        'Thiruvananthapuram': [76.95, 8.49],
+        'Vadodara': [73.20, 22.30],
+        'Visakhapatnam': [83.29, 17.69]
+      };
+
+      const SEED_RECENT_SIGNUPS = [
+        { name: 'Manish', email: 'manish.r@example.com', city: 'Hyderabad', beta: true, os: 'Android', time: '2m ago' },
+        { name: 'Ananya', email: 'ananya.k@example.com', city: 'Bengaluru', beta: true, os: 'iOS', time: '6m ago' },
+        { name: 'Kabir', email: '— (Vote only)', city: 'Mumbai', beta: false, os: '', time: '11m ago' },
+        { name: 'Riya', email: 'riya.s@example.com', city: 'Pune', beta: true, os: 'iOS', time: '18m ago' },
+        { name: 'Siddharth', email: '— (Vote only)', city: 'Delhi NCR', beta: false, os: '', time: '24m ago' },
+        { name: 'Neha', email: 'neha.p@example.com', city: 'Chennai', beta: true, os: 'Android', time: '31m ago' },
+        { name: 'Arjun', email: 'arjun.d@example.com', city: 'Hyderabad', beta: true, os: 'Android', time: '42m ago' },
+        { name: 'Tara', email: '— (Vote only)', city: 'Kolkata', beta: false, os: '', time: '55m ago' }
+      ];
+
+      const SEED_VENUE_LEADS = [
+        { name: 'Third Wave Roasters', city: 'Bengaluru · Indiranagar', email: 'events@thirdwave.example', time: '1d ago' },
+        { name: 'Subko Craft Coffee', city: 'Mumbai · Bandra West', email: 'partners@subko.example', time: '2d ago' },
+        { name: 'Roastery Coffee House', city: 'Hyderabad · Banjara Hills', email: 'hello@roastery.example', time: '3d ago' }
+      ];
+
+      const VENUES = {
+        thirdwave: {
+          title: 'Third Wave Coffee · Indiranagar',
+          activeCount: 14,
+          clusters: [
+            { tag: 'Something Real', count: 6, note: 'Design, indie music & slow coffee' },
+            { tag: 'Here Tonight', count: 5, note: 'Open to a spontaneous table chat' },
+            { tag: 'Casual', count: 3, note: 'Evening filter kaapi & walks' }
+          ]
+        },
+        subko: {
+          title: 'Subko Specialty · Bandra West',
+          activeCount: 11,
+          clusters: [
+            { tag: 'Here Tonight', count: 5, note: 'Film walks & Chapel Rd hangouts' },
+            { tag: 'Something Real', count: 4, note: 'Bookstores, art & dinner later' },
+            { tag: 'Casual', count: 2, note: 'Quick cortado break' }
+          ]
+        },
+        roastery: {
+          title: 'Roastery Coffee · Jubilee Hills',
+          activeCount: 9,
+          clusters: [
+            { tag: 'Something Real', count: 4, note: 'Quiet lawn tables & conversation' },
+            { tag: 'Casual', count: 3, note: 'Cold brew & sketching' },
+            { tag: 'Here Tonight', count: 2, note: 'Post-work unwind' }
+          ]
+        },
+        bookstore: {
+          title: 'Quiet Bookstore · Low-Density Spot',
+          activeCount: 2,
+          clusters: []
+        }
+      };
+
+      function loadJson(key) {
+        try {
+          const raw = localStorage.getItem(key);
+          return raw ? JSON.parse(raw) : [];
+        } catch (err) {
+          return [];
+        }
+      }
+
+      function saveJson(key, val) {
+        try {
+          localStorage.setItem(key, JSON.stringify(val));
+        } catch (err) {}
+      }
+
+      const state = {
+        userVotes: loadJson(STORAGE_KEY),
+        venueLeads: loadJson(VENUE_LEADS_KEY),
+        selectedOs: 'Android',
+        appearance: 'likeness',
+        simMode: 'venue',
+        selectedVenue: 'thirdwave',
+        spotlightOn: true,
+        nomadActive: true,
+        nudgeState: 'idle',
+        adminUnlocked: false,
+        adminTab: 'voters',
+        adminSearch: '',
+        adminCityFilter: 'ALL',
+        adminBetaFilter: 'ALL'
+      };
+
+      let citiesChartInstance = null;
+      let betaChartInstance = null;
+      let indiaTopoCache = null;
+
+      function escapeHtml(str) {
+        return String(str)
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function getAllSignups() {
+        return [...state.userVotes, ...SEED_RECENT_SIGNUPS];
+      }
+
+      function getAllVenues() {
+        return [...state.venueLeads, ...SEED_VENUE_LEADS];
+      }
+
+      function getCityTotals() {
+        const totals = { ...BASE_CITY_COUNTS };
+        state.userVotes.forEach((v) => {
+          totals[v.city] = (totals[v.city] || 0) + 1;
+        });
+        return Object.entries(totals)
+          .map(([city, count]) => ({ city, count }))
+          .sort((a, b) => b.count - a.count);
+      }
+
+      function getTotalVotes() {
+        return getCityTotals().reduce((sum, item) => sum + item.count, 0);
+      }
+
+      function getBetaCountForCity(city) {
+        let count = BASE_BETA_COUNTS[city] || 0;
+        state.userVotes.forEach((v) => {
+          if (v.city === city && v.beta) count += 1;
+        });
+        return count;
+      }
+
+      function getTotalBetaSignups() {
+        const baseBeta = Object.values(BASE_BETA_COUNTS).reduce((sum, n) => sum + n, 0);
+        const userBeta = state.userVotes.filter((v) => v.beta).length;
+        return baseBeta + userBeta;
+      }
+
+      // 1. Appearance Mode & Resonance Ring Demo
+      const appearanceBtns = document.querySelectorAll('.appearance-btn');
+      const avatarVisual = document.getElementById('appearance-avatar-visual');
+      const modeLabel = document.getElementById('appearance-mode-label');
+      const cardSub = document.getElementById('appearance-card-sub');
+      const resonanceWaveEl = document.getElementById('resonance-wave-el');
+      const resonanceStatus = document.getElementById('resonance-status-text');
+
+      function renderAppearance() {
+        appearanceBtns.forEach((btn) => {
+          const active = btn.dataset.appearance === state.appearance;
+          btn.className = active
+            ? 'appearance-btn px-4 py-2 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors'
+            : 'appearance-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors';
+        });
+
+        if (state.appearance === 'likeness') {
+          avatarVisual.innerHTML = '<span class="font-serif text-2xl text-clay">M</span>';
+          modeLabel.textContent = 'Mode: Playful Sketch (~70% Lookalike)';
+          cardSub.textContent = 'Shared interests matched privately on your phone · Real photo hidden until you both say yes';
+        } else if (state.appearance === 'beacon') {
+          avatarVisual.innerHTML = '<span class="w-10 h-10 rounded-full bg-clay/20 border-2 border-clay flex items-center justify-center"><span class="w-3.5 h-3.5 rounded-full bg-clay animate-pulse-dot"></span></span>';
+          modeLabel.textContent = 'Mode: Color Glow (Matching Ring)';
+          cardSub.textContent = 'Non-photo signal to find each other in person—matching color & gentle vibration, never raw faces';
+        } else {
+          avatarVisual.innerHTML = '<span class="font-mono text-xs uppercase tracking-[1.6px] text-ink">Text Only</span>';
+          modeLabel.textContent = 'Mode: Name Only (Minimal Exposure)';
+          cardSub.textContent = 'Only your first name or alias is shown—maximum privacy until you accept a handshake';
+        }
+      }
+
+      appearanceBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.appearance = btn.dataset.appearance;
+          renderAppearance();
+        });
+      });
+
+      // Production Cloudflare D1 API Sync (gracefully falls back to local state if offline/local)
+      async function syncFromApi() {
+        if (window.location.protocol === 'file:') return;
+        try {
+          const res = await fetch('/api/leaderboard');
+          if (!res.ok) return;
+          const data = await res.json();
+          if (data && Array.isArray(data.cityCounts)) {
+            data.cityCounts.forEach((row) => {
+              BASE_CITY_COUNTS[row.city] = Math.max(BASE_CITY_COUNTS[row.city] || 0, row.votes);
+              BASE_BETA_COUNTS[row.city] = Math.max(BASE_BETA_COUNTS[row.city] || 0, row.beta_votes || 0);
+            });
+          }
+          if (data && Array.isArray(data.recent) && data.recent.length > 0) {
+            state.userVotes = data.recent.map((r) => ({
+              name: r.name,
+              email: '—',
+              city: r.city,
+              beta: Boolean(r.is_beta),
+              os: r.device_os || '',
+              time: r.created_at ? new Date(r.created_at).toLocaleDateString('en-IN') : 'Recent'
+            }));
+          }
+          renderVotesAndRankings();
+          const assetsRes = await fetch('/api/assets');
+          if (assetsRes.ok) {
+            const assetsJson = await assetsRes.json();
+            if (assetsJson && assetsJson.assets) {
+              customAssets = { ...customAssets, ...assetsJson.assets };
+              applySiteAssets();
+            }
+          }
+        } catch (err) {}
+      }
+
+      async function postToApi(url, payload) {
+        if (window.location.protocol === 'file:') return null;
+        try {
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(payload)
+          });
+          return res.ok ? await res.json() : null;
+        } catch (err) {
+          return null;
+        }
+      }
+
+      document.getElementById('test-resonance-btn').addEventListener('click', () => {
+        resonanceWaveEl.classList.remove('hidden');
+        resonanceStatus.textContent = '♥ Gentle buzz: Someone with your vibe is nearby';
+        setTimeout(() => {
+          resonanceWaveEl.classList.add('hidden');
+        }, 3600);
+      });
+
+      // 2. Dual-Mode Simulator (Venue Mode vs Nomad Mode)
+      const modeBtns = document.querySelectorAll('.mode-btn');
+      const venueBtns = document.querySelectorAll('.venue-btn');
+      const venueControls = document.getElementById('venue-controls');
+      const nomadControls = document.getElementById('nomad-controls');
+      const modeDisplayPanel = document.getElementById('mode-display-panel');
+      const spotlightToggle = document.getElementById('spotlight-toggle');
+      const nomadWidgetToggle = document.getElementById('nomad-widget-toggle');
+      const nomadStateBadge = document.getElementById('nomad-state-badge');
+
+      function renderSimulator() {
+        modeBtns.forEach((b) => {
+          const active = b.dataset.mode === state.simMode;
+          b.className = active
+            ? 'mode-btn px-4 py-2.5 rounded-xl text-xs font-semibold bg-obsidian text-canvas transition-colors'
+            : 'mode-btn px-4 py-2.5 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors';
+        });
+
+        if (state.simMode === 'venue') {
+          venueControls.classList.remove('hidden');
+          nomadControls.classList.add('hidden');
+          const v = VENUES[state.selectedVenue];
+          const isLowDensity = v.activeCount < 3;
+
+          if (isLowDensity) {
+            modeDisplayPanel.innerHTML = `
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-forest">Quiet Spot · Privacy Guard</span>
+                  <h3 class="font-serif text-2xl text-ink font-normal mt-0.5">${escapeHtml(v.title)}</h3>
+                </div>
+                <span class="font-mono text-[11px] px-3 py-1 rounded-full bg-canvas border border-borderWarm text-muted">Masked</span>
+              </div>
+              <div class="rounded-2xl bg-canvas border border-dashed border-sand p-7 text-center space-y-2">
+                <p class="font-serif text-xl text-ink">"A few people around"</p>
+                <p class="text-xs sm:text-sm text-muted max-w-md mx-auto">
+                  Because only one or two people are here, exact numbers are hidden automatically so nobody can ever be singled out.
+                </p>
+              </div>
+            `;
+            return;
+          }
+
+          modeDisplayPanel.innerHTML = `
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-clay">At This Café · Live Mood</span>
+                <h3 class="font-serif text-2xl text-ink font-normal mt-0.5">${escapeHtml(v.title)}</h3>
+              </div>
+              <span class="font-mono text-[11px] px-3 py-1 rounded-full ${state.spotlightOn ? 'bg-clay/15 text-clay' : 'bg-canvas border border-borderWarm text-muted'}">
+                ${state.spotlightOn ? 'Open to Chat: 30m' : 'Quiet Mode'}
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+              ${v.clusters.map((c) => `
+                <div class="rounded-xl bg-canvas border border-borderWarm p-4 space-y-1.5">
+                  <div class="flex items-center justify-between">
+                    <span class="font-mono text-[10px] uppercase tracking-[1.6px] text-clay">${escapeHtml(c.tag)}</span>
+                    <span class="font-mono text-xs font-semibold text-ink">${c.count}</span>
+                  </div>
+                  <p class="text-xs text-muted leading-relaxed">${escapeHtml(c.note)}</p>
+                </div>
+              `).join('')}
+            </div>
+
+            <div class="rounded-2xl bg-canvas border border-borderWarm p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+              <div class="space-y-0.5">
+                <p class="font-mono text-[10px] uppercase tracking-[1.6px] text-forest">Mutual Say-So</p>
+                <p class="text-sm text-ink">"Someone spotted your vibe today. Care to connect?"</p>
+              </div>
+              <div class="flex items-center gap-2 shrink-0">
+                <button type="button" id="sim-accept-btn" class="px-4 h-9 rounded-full bg-obsidian hover:bg-[#385e38] text-[#fbf9f5] text-xs font-semibold transition-colors">Accept</button>
+                <button type="button" id="sim-decline-btn" class="px-4 h-9 rounded-full border border-borderWarm bg-subtle text-muted hover:text-ink text-xs font-medium transition-colors">Silent Decline</button>
+              </div>
+            </div>
+            <div id="sim-nudge-feedback" class="text-xs font-mono text-forest min-h-[16px]"></div>
+          `;
+
+          const fb = document.getElementById('sim-nudge-feedback');
+          document.getElementById('sim-accept-btn').addEventListener('click', () => {
+            fb.textContent = '✓ You both said yes! Chat is open with fading messages and blurred photos.';
+          });
+          document.getElementById('sim-decline-btn').addEventListener('click', () => {
+            fb.textContent = 'Declined silently — the other person receives zero notification.';
+          });
+        } else {
+          venueControls.classList.add('hidden');
+          nomadControls.classList.remove('hidden');
+          nomadStateBadge.textContent = state.nomadActive ? 'ACTIVE · 2H' : 'IDLE · BLE OFF';
+          nomadStateBadge.className = state.nomadActive
+            ? 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-forest/15 text-forest'
+            : 'font-mono text-[10px] px-2 py-0.5 rounded-full bg-subtle text-stone';
+          nomadWidgetToggle.textContent = state.nomadActive
+            ? 'Pause Nomad Session (Go Idle)'
+            : 'Turn On Walk Mode (2h)';
+
+          modeDisplayPanel.innerHTML = state.nomadActive
+            ? `
+              <div class="flex items-center justify-between gap-2">
+                <div>
+                  <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-forest">Walk Mode · Active</span>
+                  <h3 class="font-serif text-2xl text-ink font-normal mt-0.5">Open to Serendipity Nearby</h3>
+                </div>
+                <span class="font-mono text-[11px] px-3 py-1 rounded-full bg-forest/15 text-forest">No Distance Numbers</span>
+              </div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div class="rounded-xl bg-canvas border border-borderWarm p-4 space-y-1">
+                  <span class="font-mono text-[10px] uppercase tracking-[1.6px] text-clay">Crossed Paths (On Your Phone)</span>
+                  <p class="text-sm font-medium text-ink">Indiranagar Zone · Evening</p>
+                  <p class="text-xs text-muted">Coarse time block &amp; neighborhood only—auto-deletes in 24–48h.</p>
+                </div>
+                <div class="rounded-xl bg-canvas border border-borderWarm p-4 space-y-1">
+                  <span class="font-mono text-[10px] uppercase tracking-[1.6px] text-forest">Calm Notifications</span>
+                  <p class="text-sm font-medium text-ink">Gentle Delayed Nudges</p>
+                  <p class="text-xs text-muted">Delivered calmly—never tied to your exact footsteps.</p>
+                </div>
+              </div>
+            `
+            : `
+              <div class="rounded-2xl bg-canvas border border-dashed border-sand p-8 text-center space-y-2">
+                <span class="font-mono text-[10px] uppercase tracking-[1.8px] text-stone">PAUSED · ZERO BATTERY DRAIN</span>
+                <h3 class="font-serif text-2xl text-ink font-normal">Walk Mode Is Off</h3>
+                <p class="text-xs sm:text-sm text-muted max-w-md mx-auto">
+                  Nothing runs in the background until you tap Walk Mode on.
+                </p>
+              </div>
+            `;
+        }
+      }
+
+      modeBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.simMode = btn.dataset.mode;
+          renderSimulator();
+        });
+      });
+
+      venueBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.selectedVenue = btn.dataset.venue;
+          venueBtns.forEach((b) => {
+            const active = b.dataset.venue === state.selectedVenue;
+            b.className = active
+              ? 'venue-btn px-3 py-2 rounded-xl text-xs font-semibold bg-[#c84b31] text-[#fbf9f5] transition-colors text-left'
+              : 'venue-btn px-3 py-2 rounded-xl text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors text-left';
+          });
+          renderSimulator();
+        });
+      });
+
+      spotlightToggle.addEventListener('change', (e) => {
+        state.spotlightOn = e.target.checked;
+        renderSimulator();
+      });
+
+      nomadWidgetToggle.addEventListener('click', () => {
+        state.nomadActive = !state.nomadActive;
+        renderSimulator();
+      });
+
+      // 3. Votes, Leaderboard & Recent Feed
+      function renderVotesAndRankings() {
+        const rankings = getCityTotals();
+        const total = getTotalVotes();
+        const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+        const barMuted = isDark ? '#e8e2d3' : '#181615';
+        const gridClr = isDark ? '#2e2925' : '#e8e2d3';
+        const tickClr = isDark ? '#b8b0a4' : '#5c564f';
+        const labelClr = isDark ? '#fbf9f5' : '#181615';
+        const doughnutRest = isDark ? '#2e2925' : '#e8e2d3';
+        const doughnutBorder = isDark ? '#1e1b19' : '#fbf9f5';
+        const top10 = rankings.slice(0, 10);
+        const maxCount = top10.length ? top10[0].count : 1;
+        const leader = top10[0];
+
+        document.getElementById('waitlist-count').textContent = total.toLocaleString('en-IN');
+        document.getElementById('hero-total-votes').textContent = total.toLocaleString('en-IN');
+        document.getElementById('hero-leading-city').textContent = `${leader.city} #1`;
+
+        const signups = getAllSignups();
+        if (signups.length > 0) {
+          const latest = signups[0];
+          document.getElementById('hero-pulse-entry').innerHTML =
+            `<strong class="text-ink">${escapeHtml(latest.name)}</strong> has voted for <strong class="text-clay">${escapeHtml(latest.city)}</strong>`;
+        }
+
+        const heroFeed = document.getElementById('recent-votes-feed');
+        heroFeed.innerHTML = signups.slice(0, 5).map((entry) => `
+          <div class="flex items-center justify-between gap-2 text-xs sm:text-sm py-2">
+            <span class="text-ink truncate">
+              <strong class="font-semibold">${escapeHtml(entry.name)}</strong> has voted for <strong class="text-clay font-semibold">${escapeHtml(entry.city)}</strong>
+            </span>
+            <span class="font-mono text-[10px] text-stone shrink-0">${escapeHtml(entry.time)}</span>
+          </div>
+        `).join('');
+
+        const marqueeEl = document.getElementById('votes-marquee');
+        const marqueeCities = [
+          'Bengaluru', 'Mumbai', 'Hyderabad', 'Delhi NCR', 'Pune',
+          'Chennai', 'Kolkata', 'Ahmedabad', 'Jaipur', 'Kochi',
+          'Chandigarh', 'Lucknow', 'Indore', 'Goa', 'Coimbatore'
+        ];
+        const marqueeItems = marqueeCities.map((city) =>
+          `<span>${escapeHtml(city)}</span><span class="text-clay">✦</span>`
+        ).join('');
+        marqueeEl.innerHTML = marqueeItems + marqueeItems;
+
+        const top10El = document.getElementById('top10-list');
+        top10El.innerHTML = top10.map((item, idx) => {
+          const rank = idx + 1;
+          const pctOfTotal = ((item.count / total) * 100).toFixed(1);
+          const barWidth = Math.max(8, Math.round((item.count / maxCount) * 100));
+          const isTop3 = rank <= 3;
+          return `
+            <div class="space-y-1.5">
+              <div class="flex items-center justify-between gap-3 text-sm">
+                <div class="flex items-center gap-3 min-w-0">
+                  <span class="font-mono text-xs w-7 ${isTop3 ? 'text-clay font-medium' : 'text-stone'}">#${String(rank).padStart(2, '0')}</span>
+                  <span class="font-serif text-lg text-ink truncate">${escapeHtml(item.city)}</span>
+                  ${rank === 1 ? '<span class="font-mono text-[9px] uppercase tracking-[1.6px] px-2 py-0.5 rounded-full bg-clay/15 text-clay">Leading</span>' : ''}
+                </div>
+                <div class="flex items-center gap-3 shrink-0 font-mono text-xs">
+                  <span class="text-ink font-medium">${item.count.toLocaleString('en-IN')}</span>
+                  <span class="text-stone w-12 text-right">${pctOfTotal}%</span>
+                </div>
+              </div>
+              <div class="h-2 w-full rounded-full bg-canvas border border-borderWarm/70 overflow-hidden">
+                <div class="h-full rounded-full transition-all duration-500 ${isTop3 ? 'bg-clay' : 'bg-ink/75'}" style="width: ${barWidth}%"></div>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        renderAdminDashboard();
+      }
+
+      // 4. India Vector Map + Charts + Admin Dashboard
+      function renderIndiaMap(rankings) {
+        const svgEl = document.getElementById('india-map-svg');
+        const tooltip = document.getElementById('india-map-tooltip');
+        if (!svgEl || typeof d3 === 'undefined' || typeof topojson === 'undefined') return;
+
+        const draw = (indiaTopo) => {
+          const objKey = Object.keys(indiaTopo.objects)[0];
+          const indiaGeo = topojson.feature(indiaTopo, indiaTopo.objects[objKey]);
+          if (!indiaGeo) return;
+
+          const width = 460;
+          const height = 380;
+          const svg = d3.select(svgEl);
+          svg.selectAll('*').remove();
+          svg.attr('viewBox', `0 0 ${width} ${height}`);
+
+          const projection = d3.geoMercator().fitExtent([[24, 16], [width - 24, height - 16]], indiaGeo);
+          const path = d3.geoPath().projection(projection);
+
+          const isDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
+          svg.append('g')
+            .selectAll('path')
+            .data(indiaGeo.features || [indiaGeo])
+            .enter()
+            .append('path')
+            .attr('d', path)
+            .attr('fill', isDark ? '#25211e' : '#f3efe6')
+            .attr('stroke', isDark ? '#463f38' : '#cebca8')
+            .attr('stroke-width', 0.9);
+
+          const top3Names = new Set(rankings.slice(0, 3).map((r) => r.city));
+          const maxVotes = rankings.length ? rankings[0].count : 1;
+          const mappable = rankings.filter((r) => CITY_COORDS[r.city]);
+          const ordered = [
+            ...mappable.filter((r) => !top3Names.has(r.city)),
+            ...mappable.filter((r) => top3Names.has(r.city)).reverse()
+          ];
+
+          const g = svg.append('g');
+          ordered.forEach((item) => {
+            const coords = projection(CITY_COORDS[item.city]);
+            if (!coords) return;
+            const rank = rankings.findIndex((r) => r.city === item.city) + 1;
+            const isTop3 = rank <= 3;
+            const radius = isTop3 ? 7.5 : Math.max(3.5, Math.min(6, (item.count / maxVotes) * 7));
+
+            if (isTop3) {
+              g.append('circle')
+                .attr('cx', coords[0])
+                .attr('cy', coords[1])
+                .attr('r', 14)
+                .attr('fill', 'rgba(200, 75, 49, 0.16)')
+                .attr('stroke', '#c84b31')
+                .attr('stroke-width', 1)
+                .attr('stroke-dasharray', '2 2');
+            }
+
+            const dot = g.append('circle')
+              .attr('cx', coords[0])
+              .attr('cy', coords[1])
+              .attr('r', radius)
+              .attr('fill', isTop3 ? '#c84b31' : (isDark ? '#fbf9f5' : '#181615'))
+              .attr('stroke', isDark ? '#141211' : '#fbf9f5')
+              .attr('stroke-width', 1.5)
+              .style('cursor', 'pointer');
+
+            dot.on('mouseenter', function () {
+              const betaCount = getBetaCountForCity(item.city);
+              tooltip.innerHTML = `#${rank} ${escapeHtml(item.city)}<br/>Votes: ${item.count.toLocaleString('en-IN')} · Beta: ${betaCount.toLocaleString('en-IN')}`;
+              tooltip.style.left = `${Math.min(Math.max(coords[0] - 40, 8), width - 160)}px`;
+              tooltip.style.top = `${Math.max(coords[1] - 48, 8)}px`;
+              tooltip.classList.remove('hidden');
+            }).on('mouseleave', function () {
+              tooltip.classList.add('hidden');
+            });
+
+            if (isTop3) {
+              g.append('text')
+                .attr('x', coords[0] + 12)
+                .attr('y', coords[1] + 4)
+                .attr('font-family', '"JetBrains Mono", monospace')
+                .attr('font-size', '10px')
+                .attr('font-weight', '600')
+                .attr('fill', isDark ? '#fbf9f5' : '#181615')
+                .text(`#${rank} ${item.city}`);
+            }
+          });
+        };
+
+        if (indiaTopoCache) {
+          draw(indiaTopoCache);
+          return;
+        }
+        fetch('https://cdn.jsdelivr.net/gh/udit-001/india-maps-data@ef25ebc/topojson/india.json')
+          .then((res) => res.json())
+          .then((world) => {
+            indiaTopoCache = world;
+            draw(world);
+          })
+          .catch(() => {
+            const wrap = document.getElementById('india-map-wrap');
+            if (wrap) {
+              wrap.innerHTML = '<p class="text-xs font-mono text-muted px-4 text-center">India map unavailable offline — open with internet access to load vector boundaries.</p>';
+            }
+          });
+      }
+
+      function renderAdminCharts(rankings, totalVotes, totalBeta) {
+        if (typeof Chart === 'undefined') return;
+        const top10 = rankings.slice(0, 10);
+        const citiesCtx = document.getElementById('admin-cities-chart');
+        const betaCtx = document.getElementById('admin-beta-chart');
+        if (!citiesCtx || !betaCtx) return;
+
+        if (citiesChartInstance) citiesChartInstance.destroy();
+        citiesChartInstance = new Chart(citiesCtx, {
+          type: 'bar',
+          data: {
+            labels: top10.map((c) => c.city),
+            datasets: [{
+              label: 'Votes',
+              data: top10.map((c) => c.count),
+              backgroundColor: top10.map((_, i) => i < 3 ? '#c84b31' : barMuted),
+              borderRadius: 6
+            }]
+          },
+          options: {
+            indexAxis: 'y',
+            responsive: true,
+            maintainAspectRatio: false,
+            plugins: { legend: { display: false } },
+            scales: {
+              x: { grid: { color: gridClr }, ticks: { font: { family: 'JetBrains Mono', size: 10 }, color: tickClr } },
+              y: { grid: { display: false }, ticks: { font: { family: 'Plus Jakarta Sans', size: 11 }, color: labelClr } }
+            }
+          }
+        });
+
+        const voteOnly = Math.max(0, totalVotes - totalBeta);
+        if (betaChartInstance) betaChartInstance.destroy();
+        betaChartInstance = new Chart(betaCtx, {
+          type: 'doughnut',
+          data: {
+            labels: ['Beta Volunteers', 'Vote-Only Signups'],
+            datasets: [{
+              data: [totalBeta, voteOnly],
+              backgroundColor: ['#c84b31', doughnutRest],
+              borderColor: doughnutBorder,
+              borderWidth: 2
+            }]
+          },
+          options: {
+            responsive: true,
+            maintainAspectRatio: false,
+            cutout: '66%',
+            plugins: {
+              legend: {
+                position: 'right',
+                labels: { font: { family: 'Plus Jakarta Sans', size: 12 }, color: labelClr, usePointStyle: true }
+              }
+            }
+          }
+        });
+      }
+
+      function renderAdminDashboard() {
+        const rankings = getCityTotals();
+        const total = getTotalVotes();
+        const totalBeta = getTotalBetaSignups();
+        const betaRate = total > 0 ? ((totalBeta / total) * 100).toFixed(1) : '0.0';
+        const leader = rankings[0];
+        const leaderShare = leader && total > 0 ? ((leader.count / total) * 100).toFixed(1) : '0.0';
+        const signups = getAllSignups();
+        const venues = getAllVenues();
+
+        const betaVoters = signups.filter((s) => s.beta);
+        const androidCount = 1207 + state.userVotes.filter((v) => v.beta && v.os === 'Android').length;
+        const iosCount = 679 + state.userVotes.filter((v) => v.beta && v.os === 'iOS').length;
+        const osTotal = Math.max(1, androidCount + iosCount);
+        const androidPct = Math.round((androidCount / osTotal) * 100);
+        const iosPct = 100 - androidPct;
+
+        document.getElementById('kpi-total-votes').textContent = total.toLocaleString('en-IN');
+        document.getElementById('kpi-beta-signups').textContent = totalBeta.toLocaleString('en-IN');
+        document.getElementById('kpi-beta-rate').textContent = `${betaRate}% opt-in rate`;
+        document.getElementById('kpi-leading-city').textContent = leader ? leader.city : '—';
+        document.getElementById('kpi-leading-share').textContent = `${leaderShare}% of all votes`;
+        document.getElementById('kpi-os-split').textContent = `${androidPct}% Android · ${iosPct}% iOS`;
+        document.getElementById('kpi-venue-leads').textContent = `${venues.length} venue partner leads`;
+
+        const podiumEl = document.getElementById('admin-top3-podium');
+        const badgeColors = ['bg-[#c84b31] text-[#fbf9f5]', 'bg-chai text-canvas', 'bg-obsidian text-canvas'];
+        podiumEl.innerHTML = rankings.slice(0, 3).map((item, idx) => {
+          const betaCount = getBetaCountForCity(item.city);
+          const share = total > 0 ? ((item.count / total) * 100).toFixed(1) : '0.0';
+          return `
+            <div class="rounded-2xl border border-borderWarm bg-subtle/60 p-4 flex flex-col justify-between gap-3">
+              <div class="flex items-center justify-between">
+                <span class="font-mono text-[10px] uppercase tracking-[1.6px] px-2.5 py-1 rounded-full ${badgeColors[idx]}">Rank #0${idx + 1}</span>
+                <span class="font-mono text-xs text-muted">${share}% share</span>
+              </div>
+              <div>
+                <h3 class="font-serif text-2xl text-ink font-normal">${escapeHtml(item.city)}</h3>
+                <p class="font-mono text-xs text-muted mt-1">
+                  <strong class="text-ink">${item.count.toLocaleString('en-IN')}</strong> votes ·
+                  <strong class="text-clay">${betaCount.toLocaleString('en-IN')}</strong> beta testers
+                </p>
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        if (state.adminUnlocked && !document.getElementById('admin-view').classList.contains('hidden')) {
+          renderIndiaMap(rankings);
+          renderAdminCharts(rankings, total, totalBeta);
+        }
+
+        const cityFilter = document.getElementById('admin-city-filter');
+        const currentFilter = state.adminCityFilter;
+        const uniqueCities = Array.from(new Set(signups.map((s) => s.city))).sort();
+        cityFilter.innerHTML = '<option value="ALL">All Cities</option>' +
+          uniqueCities.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+        cityFilter.value = uniqueCities.includes(currentFilter) ? currentFilter : 'ALL';
+
+        const q = state.adminSearch.trim().toLowerCase();
+        const filtered = signups.filter((row) => {
+          const matchesCity = state.adminCityFilter === 'ALL' || row.city === state.adminCityFilter;
+          const matchesBeta = state.adminBetaFilter === 'ALL' ||
+            (state.adminBetaFilter === 'BETA' && row.beta) ||
+            (state.adminBetaFilter === 'VOTE_ONLY' && !row.beta);
+          const matchesQuery = !q ||
+            row.name.toLowerCase().includes(q) ||
+            row.email.toLowerCase().includes(q) ||
+            row.city.toLowerCase().includes(q);
+          return matchesCity && matchesBeta && matchesQuery;
+        });
+
+        const tbody = document.getElementById('admin-table-body');
+        if (filtered.length === 0) {
+          tbody.innerHTML = '<tr><td colspan="5" class="py-6 text-center text-muted">No matching signup records found.</td></tr>';
+        } else {
+          tbody.innerHTML = filtered.map((row) => `
+            <tr class="hover:bg-subtle/50">
+              <td class="py-3 pr-4 font-medium text-ink">${escapeHtml(row.name)}</td>
+              <td class="py-3 pr-4 font-mono text-xs text-muted">${escapeHtml(row.email)}</td>
+              <td class="py-3 pr-4"><span class="px-2.5 py-1 rounded-full bg-subtle border border-borderWarm font-mono text-[11px] text-ink">${escapeHtml(row.city)}</span></td>
+              <td class="py-3 pr-4">
+                ${row.beta
+                  ? `<span class="px-2.5 py-1 rounded-full bg-clay/15 text-clay font-mono text-[10px] uppercase tracking-[1.2px]">Beta · ${escapeHtml(row.os || 'Android')}</span>`
+                  : '<span class="px-2.5 py-1 rounded-full bg-subtle text-stone font-mono text-[10px] uppercase tracking-[1.2px]">Vote Only</span>'}
+              </td>
+              <td class="py-3 font-mono text-xs text-stone">${escapeHtml(row.time)}</td>
+            </tr>
+          `).join('');
+        }
+
+        const venuesBody = document.getElementById('admin-venues-body');
+        venuesBody.innerHTML = venues.map((v) => `
+          <tr class="hover:bg-subtle/50">
+            <td class="py-3 pr-4 font-medium text-ink">${escapeHtml(v.name)}</td>
+            <td class="py-3 pr-4 text-muted">${escapeHtml(v.city)}</td>
+            <td class="py-3 pr-4 font-mono text-xs text-clay">${escapeHtml(v.email)}</td>
+            <td class="py-3 font-mono text-xs text-stone">${escapeHtml(v.time)}</td>
+          </tr>
+        `).join('');
+      }
+
+      // Admin Tab Switcher
+      const adminTabBtns = document.querySelectorAll('.admin-tab-btn');
+      const votersPanel = document.getElementById('admin-voters-panel');
+      const venuesPanel = document.getElementById('admin-venues-panel');
+      const voterFilters = document.getElementById('admin-voter-filters');
+
+      adminTabBtns.forEach((btn) => {
+        btn.addEventListener('click', () => {
+          state.adminTab = btn.dataset.adminTab;
+          adminTabBtns.forEach((b) => {
+            const active = b.dataset.adminTab === state.adminTab;
+            b.className = active
+              ? 'admin-tab-btn px-4 py-2 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors'
+              : 'admin-tab-btn px-4 py-2 rounded-full text-xs font-medium bg-subtle border border-borderWarm text-muted hover:text-ink transition-colors';
+          });
+          const mediaPanel = document.getElementById('admin-media-panel');
+          votersPanel.classList.add('hidden');
+          voterFilters.classList.add('hidden');
+          venuesPanel.classList.add('hidden');
+          mediaPanel.classList.add('hidden');
+          if (state.adminTab === 'voters') {
+            votersPanel.classList.remove('hidden');
+            voterFilters.classList.remove('hidden');
+          } else if (state.adminTab === 'venues') {
+            venuesPanel.classList.remove('hidden');
+          } else {
+            mediaPanel.classList.remove('hidden');
+            renderMediaAssetsManager();
+          }
+        });
+      });
+
+      // Route switching (Public vs proximi.in/admin)
+      const publicView = document.getElementById('public-view');
+      const adminView = document.getElementById('admin-view');
+      const publicNav = document.getElementById('public-nav');
+      const adminGate = document.getElementById('admin-gate');
+      const adminContent = document.getElementById('admin-dashboard-content');
+
+      function setRoute(isAdmin) {
+        if (isAdmin) {
+          publicView.classList.add('hidden');
+          adminView.classList.remove('hidden');
+          publicNav.classList.add('invisible');
+          if (state.adminUnlocked) {
+            adminGate.classList.add('hidden');
+            adminContent.classList.remove('hidden');
+            renderAdminDashboard();
+          } else {
+            adminGate.classList.remove('hidden');
+            adminContent.classList.add('hidden');
+          }
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        } else {
+          adminView.classList.add('hidden');
+          publicView.classList.remove('hidden');
+          publicNav.classList.remove('invisible');
+        }
+      }
+
+      function syncRouteFromHash() {
+        setRoute(window.location.hash === '#/admin');
+      }
+
+      window.addEventListener('hashchange', syncRouteFromHash);
+      document.getElementById('toggle-admin-btn').addEventListener('click', () => { window.location.hash = '#/admin'; });
+      document.getElementById('footer-admin-btn').addEventListener('click', () => { window.location.hash = '#/admin'; });
+      document.getElementById('mobile-admin-btn').addEventListener('click', () => {
+        document.getElementById('mobile-menu').classList.add('hidden');
+        window.location.hash = '#/admin';
+      });
+      document.getElementById('back-to-public-btn').addEventListener('click', () => { window.location.hash = '#/'; });
+      document.getElementById('brand-home-link').addEventListener('click', () => { setRoute(false); });
+
+      function unlockAdmin() {
+        state.adminUnlocked = true;
+        adminGate.classList.add('hidden');
+        adminContent.classList.remove('hidden');
+        document.getElementById('export-csv-btn').classList.remove('hidden');
+        renderAdminDashboard();
+      }
+
+      let pendingAdminEmail = '';
+      let adminSessionToken = '';
+      let customAssets = loadJson(ASSETS_KEY);
+      if (Array.isArray(customAssets) || typeof customAssets !== 'object' || !customAssets) customAssets = {};
+
+      function applySiteAssets() {
+        const logoImg = document.getElementById('brand-logo-img');
+        const logoDot = document.getElementById('brand-logo-dot');
+        if (customAssets.logo) {
+          logoImg.src = customAssets.logo;
+          logoImg.classList.remove('hidden');
+          logoDot.classList.add('hidden');
+        } else {
+          logoImg.src = '';
+          logoImg.classList.add('hidden');
+          logoDot.classList.remove('hidden');
+        }
+        document.getElementById('hero-main-img').src = customAssets.hero || DEFAULT_ASSETS.hero;
+        document.getElementById('story-card1-img').src = customAssets.card1 || DEFAULT_ASSETS.card1;
+        document.getElementById('story-card2-img').src = customAssets.card2 || DEFAULT_ASSETS.card2;
+      }
+
+      function compressImageFile(file, maxDim, asPng) {
+        return new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onerror = () => reject(new Error('Could not read file'));
+          reader.onload = () => {
+            const img = new Image();
+            img.onerror = () => reject(new Error('Invalid image file'));
+            img.onload = () => {
+              let w = img.width;
+              let h = img.height;
+              if (w > maxDim || h > maxDim) {
+                const ratio = Math.min(maxDim / w, maxDim / h);
+                w = Math.round(w * ratio);
+                h = Math.round(h * ratio);
+              }
+              const canvas = document.createElement('canvas');
+              canvas.width = w;
+              canvas.height = h;
+              const ctx = canvas.getContext('2d');
+              ctx.drawImage(img, 0, 0, w, h);
+              const out = asPng ? canvas.toDataURL('image/png') : canvas.toDataURL('image/jpeg', 0.82);
+              resolve(out);
+            };
+            img.src = reader.result;
+          };
+          reader.readAsDataURL(file);
+        });
+      }
+
+      function renderMediaAssetsManager() {
+        const grid = document.getElementById('admin-media-grid');
+        const statusEl = document.getElementById('media-save-status');
+        if (!grid) return;
+
+        grid.innerHTML = MEDIA_SLOTS.map((slot) => {
+          const currentSrc = customAssets[slot.key] || DEFAULT_ASSETS[slot.key];
+          const hasCustom = Boolean(customAssets[slot.key]);
+          return `
+            <div class="rounded-2xl border border-borderWarm bg-subtle/50 p-4 space-y-3">
+              <div class="flex items-start justify-between gap-2">
+                <div>
+                  <h3 class="font-serif text-lg text-ink font-normal">${escapeHtml(slot.label)}</h3>
+                  <p class="text-xs text-muted">${escapeHtml(slot.hint)}</p>
+                </div>
+                ${hasCustom ? `<button type="button" data-reset-slot="${slot.key}" class="reset-asset-btn px-2.5 py-1 rounded-full border border-borderWarm bg-canvas text-[11px] font-mono text-clay hover:border-clay transition-colors">Reset</button>` : '<span class="font-mono text-[10px] text-stone uppercase">Default</span>'}
+              </div>
+              <div data-drop-slot="${slot.key}" class="asset-dropzone relative rounded-xl border-2 border-dashed border-sand bg-canvas p-3 flex items-center gap-4 cursor-pointer hover:border-clay transition-colors">
+                <div class="w-20 h-20 rounded-lg bg-subtle border border-borderWarm overflow-hidden flex items-center justify-center shrink-0">
+                  ${currentSrc ? `<img src="${currentSrc}" alt="${escapeHtml(slot.label)}" class="w-full h-full object-cover" />` : '<span class="font-mono text-[10px] text-stone">No Logo</span>'}
+                </div>
+                <div class="space-y-1 min-w-0">
+                  <p class="text-xs font-semibold text-ink">Drag &amp; drop image here</p>
+                  <p class="text-[11px] text-muted">or click to browse (PNG, JPG, WebP)</p>
+                </div>
+                <input type="file" accept="image/*" data-file-slot="${slot.key}" class="hidden" />
+              </div>
+            </div>
+          `;
+        }).join('');
+
+        async function handleSlotFile(slotKey, file) {
+          if (!file || !file.type.startsWith('image/')) return;
+          const slotMeta = MEDIA_SLOTS.find((s) => s.key === slotKey);
+          if (!slotMeta) return;
+          statusEl.textContent = `Compressing & saving ${slotMeta.label}...`;
+          try {
+            const dataUrl = await compressImageFile(file, slotMeta.maxDim, slotMeta.asPng);
+            customAssets[slotKey] = dataUrl;
+            saveJson(ASSETS_KEY, customAssets);
+            applySiteAssets();
+            renderMediaAssetsManager();
+
+            if (window.location.protocol !== 'file:' && adminSessionToken) {
+              const res = await fetch('/api/admin/assets', {
+                method: 'POST',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${adminSessionToken}`
+                },
+                body: JSON.stringify({ slot_key: slotKey, data_url: dataUrl })
+              });
+              statusEl.textContent = res.ok ? `✓ Saved ${slotMeta.label} to D1` : 'Saved locally (D1 upload failed)';
+            } else {
+              statusEl.textContent = `✓ Updated ${slotMeta.label}`;
+            }
+          } catch (err) {
+            statusEl.textContent = 'Could not process image.';
+          }
+        }
+
+        grid.querySelectorAll('.asset-dropzone').forEach((zone) => {
+          const slotKey = zone.dataset.dropSlot;
+          const input = zone.querySelector(`input[data-file-slot="${slotKey}"]`);
+          zone.addEventListener('click', () => input.click());
+          input.addEventListener('change', (e) => {
+            if (e.target.files && e.target.files[0]) handleSlotFile(slotKey, e.target.files[0]);
+          });
+          zone.addEventListener('dragover', (e) => {
+            e.preventDefault();
+            zone.classList.add('border-clay', 'bg-clay/5');
+          });
+          zone.addEventListener('dragleave', () => {
+            zone.classList.remove('border-clay', 'bg-clay/5');
+          });
+          zone.addEventListener('drop', (e) => {
+            e.preventDefault();
+            zone.classList.remove('border-clay', 'bg-clay/5');
+            if (e.dataTransfer.files && e.dataTransfer.files[0]) {
+              handleSlotFile(slotKey, e.dataTransfer.files[0]);
+            }
+          });
+        });
+
+        grid.querySelectorAll('.reset-asset-btn').forEach((btn) => {
+          btn.addEventListener('click', async () => {
+            const slotKey = btn.dataset.resetSlot;
+            delete customAssets[slotKey];
+            saveJson(ASSETS_KEY, customAssets);
+            applySiteAssets();
+            renderMediaAssetsManager();
+            if (window.location.protocol !== 'file:' && adminSessionToken) {
+              await fetch('/api/admin/assets', {
+                method: 'DELETE',
+                headers: {
+                  'Content-Type': 'application/json',
+                  'Authorization': `Bearer ${adminSessionToken}`
+                },
+                body: JSON.stringify({ slot_key: slotKey })
+              }).catch(() => {});
+            }
+            statusEl.textContent = '✓ Reset to default image';
+          });
+        });
+      }
+
+      async function loadProtectedAdminData(token) {
+        const res = await fetch('/api/admin/data', {
+          headers: { 'Authorization': `Bearer ${token}` }
+        });
+        if (!res.ok) throw new Error('Unauthorized');
+        const data = await res.json();
+        if (Array.isArray(data.votes)) {
+          state.userVotes = data.votes.map((v) => ({
+            name: v.name,
+            email: v.email || '— (Vote only)',
+            city: v.city,
+            beta: Boolean(v.is_beta),
+            os: v.device_os || '',
+            time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
+          }));
+        }
+        if (Array.isArray(data.venues)) {
+          state.venueLeads = data.venues.map((v) => ({
+            name: v.venue_name,
+            city: v.city_area,
+            email: v.email,
+            time: v.created_at ? new Date(v.created_at).toLocaleDateString('en-IN') : 'Recent'
+          }));
+        }
+      }
+
+      document.getElementById('admin-email-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const email = document.getElementById('admin-email-input').value.trim();
+        const errEl = document.getElementById('admin-login-error');
+        const sendBtn = document.getElementById('send-otp-btn');
+        errEl.classList.add('hidden');
+        if (!email) return;
+
+        sendBtn.disabled = true;
+        sendBtn.textContent = 'Sending code...';
+        try {
+          const res = await fetch('/api/admin/request-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email })
+          });
+          const data = await res.json();
+          if (!res.ok) {
+            errEl.textContent = data.error || 'Could not send activation code.';
+            errEl.classList.remove('hidden');
+          } else {
+            pendingAdminEmail = email;
+            document.getElementById('admin-otp-sent-msg').textContent = `6-digit activation code sent to ${email}.`;
+            document.getElementById('admin-otp-form').classList.remove('hidden');
+            document.getElementById('admin-otp-input').focus();
+          }
+        } catch (err) {
+          errEl.textContent = 'Network error while requesting code.';
+          errEl.classList.remove('hidden');
+        } finally {
+          sendBtn.disabled = false;
+          sendBtn.textContent = 'Resend Activation Code';
+        }
+      });
+
+      document.getElementById('admin-otp-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const code = document.getElementById('admin-otp-input').value.trim();
+        const errEl = document.getElementById('admin-login-error');
+        errEl.classList.add('hidden');
+        if (!pendingAdminEmail || !code) return;
+
+        try {
+          const res = await fetch('/api/admin/verify-otp', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ email: pendingAdminEmail, code })
+          });
+          const data = await res.json();
+          if (!res.ok || !data.token) {
+            errEl.textContent = data.error || 'Invalid or expired code.';
+            errEl.classList.remove('hidden');
+            return;
+          }
+          adminSessionToken = data.token;
+          await loadProtectedAdminData(data.token);
+          document.getElementById('admin-otp-input').value = '';
+          unlockAdmin();
+        } catch (err) {
+          errEl.textContent = 'Unable to verify code right now.';
+          errEl.classList.remove('hidden');
+        }
+      });
+      document.getElementById('admin-search').addEventListener('input', (e) => { state.adminSearch = e.target.value; renderAdminDashboard(); });
+      document.getElementById('admin-city-filter').addEventListener('change', (e) => { state.adminCityFilter = e.target.value; renderAdminDashboard(); });
+      document.getElementById('admin-beta-filter').addEventListener('change', (e) => { state.adminBetaFilter = e.target.value; renderAdminDashboard(); });
+
+      document.getElementById('export-csv-btn').addEventListener('click', () => {
+        const rows = [['Name', 'Email', 'City Voted', 'Beta', 'OS', 'Recorded']];
+        getAllSignups().forEach((r) => rows.push([r.name, r.email, r.city, r.beta ? 'Yes' : 'No', r.os || '', r.time]));
+        const csv = rows.map((r) => r.map((c) => `"${String(c).replace(/"/g, '""')}"`).join(',')).join('\n');
+        const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'proximi-city-votes.csv';
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      });
+
+      // Mobile nav toggle
+      const mobileBtn = document.getElementById('mobile-menu-btn');
+      const mobileMenu = document.getElementById('mobile-menu');
+      mobileBtn.addEventListener('click', () => mobileMenu.classList.toggle('hidden'));
+      mobileMenu.querySelectorAll('a').forEach((link) => {
+        link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+      });
+
+      // B2B Venue Partner Modal
+      const venueModal = document.getElementById('venue-partner-modal');
+      const venueLeadForm = document.getElementById('venue-partner-form');
+      const venueLeadFeedback = document.getElementById('venue-lead-feedback');
+      document.getElementById('open-venue-modal-btn').addEventListener('click', () => {
+        venueModal.classList.remove('hidden');
+      });
+      document.getElementById('close-venue-modal-btn').addEventListener('click', () => {
+        venueModal.classList.add('hidden');
+      });
+      venueModal.addEventListener('click', (e) => {
+        if (e.target === venueModal) venueModal.classList.add('hidden');
+      });
+
+      const privacyModal = document.getElementById('privacy-modal');
+      const openPrivacy = () => privacyModal.classList.remove('hidden');
+      document.getElementById('open-privacy-modal-btn').addEventListener('click', openPrivacy);
+      document.getElementById('inline-privacy-btn').addEventListener('click', openPrivacy);
+      document.getElementById('close-privacy-modal-btn').addEventListener('click', () => privacyModal.classList.add('hidden'));
+      privacyModal.addEventListener('click', (e) => {
+        if (e.target === privacyModal) privacyModal.classList.add('hidden');
+      });
+      venueLeadForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('venue-lead-name').value.trim();
+        const city = document.getElementById('venue-lead-city').value.trim();
+        const email = document.getElementById('venue-lead-email').value.trim();
+        if (!name || !city || !email) return;
+        state.venueLeads.unshift({ name, city, email, time: 'Just now' });
+        saveJson(VENUE_LEADS_KEY, state.venueLeads);
+        postToApi('/api/venue-lead', { venue_name: name, city_area: city, email });
+        venueLeadFeedback.textContent = `Thanks! ${name} has been added to our Venue Partner shortlist in proximi.in/admin.`;
+        venueLeadFeedback.classList.remove('hidden');
+        venueLeadForm.reset();
+        renderAdminDashboard();
+      });
+
+      // Beta OS Selector + Sliding Email Drawer + Vote Form
+      const osPills = document.querySelectorAll('.os-pill');
+      osPills.forEach((pill) => {
+        pill.addEventListener('click', () => {
+          state.selectedOs = pill.dataset.os;
+          osPills.forEach((p) => {
+            const active = p.dataset.os === state.selectedOs;
+            p.className = active
+              ? 'os-pill px-3 py-1 rounded-full text-xs font-semibold bg-obsidian text-canvas transition-colors'
+              : 'os-pill px-3 py-1 rounded-full text-xs font-medium bg-canvas border border-borderWarm text-muted hover:text-ink transition-colors';
+          });
+        });
+      });
+
+      const citySelect = document.getElementById('city-select');
+      const customCityWrap = document.getElementById('custom-city-wrap');
+      const customCityInput = document.getElementById('custom-city-input');
+      const betaCheckbox = document.getElementById('beta-volunteer-checkbox');
+      const betaEmailDrawer = document.getElementById('beta-email-drawer');
+      const betaEmailInput = document.getElementById('waitlist-email');
+      const waitlistForm = document.getElementById('waitlist');
+      const waitlistFeedback = document.getElementById('waitlist-feedback');
+
+      function syncBetaDrawer() {
+        const isBeta = betaCheckbox.checked;
+        betaEmailDrawer.setAttribute('data-open', isBeta ? 'true' : 'false');
+        betaEmailDrawer.setAttribute('aria-hidden', isBeta ? 'false' : 'true');
+        betaEmailInput.required = isBeta;
+        if (isBeta) {
+          setTimeout(() => betaEmailInput.focus(), 180);
+        } else {
+          betaEmailInput.value = '';
+        }
+      }
+
+      betaCheckbox.addEventListener('change', syncBetaDrawer);
+      citySelect.addEventListener('change', () => {
+        if (citySelect.value === '__custom__') {
+          customCityWrap.classList.remove('hidden');
+          customCityInput.focus();
+        } else {
+          customCityWrap.classList.add('hidden');
+        }
+      });
+
+      waitlistForm.addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('voter-name').value.trim();
+        const isBeta = betaCheckbox.checked;
+        const email = isBeta ? betaEmailInput.value.trim() : '— (Vote only)';
+        let city = citySelect.value;
+        if (city === '__custom__') city = customCityInput.value.trim();
+
+        if (!name || !city || (isBeta && (!email || !email.includes('@')))) {
+          waitlistFeedback.textContent = isBeta
+            ? 'Please enter your name, city, and a valid email for the beta program.'
+            : 'Please enter your name and select your city.';
+          waitlistFeedback.classList.remove('hidden');
+          return;
+        }
+
+        state.userVotes.unshift({
+          name,
+          email,
+          city,
+          beta: isBeta,
+          os: isBeta ? state.selectedOs : '',
+          time: 'Just now'
+        });
+        saveJson(STORAGE_KEY, state.userVotes);
+        postToApi('/api/vote', {
+          name,
+          city,
+          is_beta: isBeta,
+          email: isBeta ? email : '',
+          device_os: isBeta ? state.selectedOs : ''
+        });
+
+        const msg = isBeta
+          ? `<strong>${escapeHtml(name)}</strong>, your vote for <strong>${escapeHtml(city)}</strong> is recorded and you're enrolled in the ${escapeHtml(state.selectedOs)} Beta Program!`
+          : `<strong>${escapeHtml(name)}</strong>, your vote for <strong>${escapeHtml(city)}</strong> is recorded!`;
+        const shareText = `I just voted to unlock Proximi in ${city}! Cast your vote to help ${city} reach the Top 3.`;
+        waitlistFeedback.innerHTML = `
+          <div>${msg}</div>
+          <div class="flex flex-wrap items-center gap-2 pt-1">
+            <button type="button" id="copy-boost-btn" class="px-3 py-1.5 rounded-full bg-[#385e38] text-[#fbf9f5] text-xs font-semibold hover:opacity-90 transition-opacity">
+              Copy Share Invite for ${escapeHtml(city)}
+            </button>
+          </div>
+        `;
+        const copyBtn = document.getElementById('copy-boost-btn');
+        if (copyBtn) {
+          copyBtn.addEventListener('click', () => {
+            if (navigator.clipboard && navigator.clipboard.writeText) {
+              navigator.clipboard.writeText(shareText).catch(() => {});
+            } else {
+              const ta = document.createElement('textarea');
+              ta.value = shareText;
+              document.body.appendChild(ta);
+              ta.select();
+              try { document.execCommand('copy'); } catch (err) {}
+              document.body.removeChild(ta);
+            }
+            copyBtn.textContent = '✓ Invite Copied!';
+          });
+        }
+        waitlistFeedback.classList.remove('hidden');
+        waitlistForm.reset();
+        customCityWrap.classList.add('hidden');
+        syncBetaDrawer();
+        renderVotesAndRankings();
+      });
+
+      // FAQ Accordions
+      const faqItems = document.querySelectorAll('.accordion-item');
+      faqItems.forEach((item) => {
+        const trigger = item.querySelector('.accordion-trigger');
+        trigger.addEventListener('click', () => {
+          const isOpen = item.getAttribute('data-open') === 'true';
+          faqItems.forEach((other) => other.setAttribute('data-open', 'false'));
+          item.setAttribute('data-open', isOpen ? 'false' : 'true');
+        });
+      });
+
+      applySiteAssets();
+      renderAppearance();
+      renderSimulator();
+      renderVotesAndRankings();
+      syncRouteFromHash();
+      syncFromApi();
+      if (window.matchMedia) {
+        window.matchMedia('(prefers-color-scheme: dark)').addEventListener('change', () => {
+          if (state.adminUnlocked) renderAdminDashboard();
+        });
+      }
+    })();
+  </script>
+</body>
+</html>
